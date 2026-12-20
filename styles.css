@@ -18,7 +18,7 @@ h1,h2,h3,h4{font-family:Fraunces,serif;font-weight:600;margin:0;line-height:1.1}
 .brand small,.sub{display:block;font:400 15px/1.45 Nunito,sans-serif;color:var(--pencil);margin-top:6px}
 .perch{position:relative;margin-top:74px}
 .perch .card{position:relative;z-index:1;margin-top:0}
-.bird{position:absolute;right:30px;top:-77px;width:84px;z-index:0}
+.bird{position:absolute;right:26px;top:-75px;width:84px;z-index:2;pointer-events:none}
 .home .top{padding-bottom:0}
 .card{margin:14px 20px 0;padding:16px;border-radius:20px;background:var(--cream);border:1.5px dashed var(--line)}
 .card h3{font:700 15px Nunito,sans-serif;color:var(--lotus-d);margin:0 0 6px}

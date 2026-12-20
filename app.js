@@ -280,6 +280,20 @@ function viewStart(){
   setTimeout(() => $('cName')?.focus(), 50);
 }
 
+function soloChantHTML(n){
+  const k = myMemberships().length;
+  if (!k) return `<div class="sec" style="text-align:center"><h4 style="justify-content:center">Chant with friends</h4>
+  <p class="hint" style="margin:0 0 12px">Start a private circle to tick off each day together and nudge each other gently.</p>
+  <a class="btn pink" href="#start">Start a circle</a></div>`;
+  if (n > todayN()) return `<div class="chant"><button class="btn pink" disabled style="opacity:.5">Opens on ${fmt(dayDate(n))}</button></div>`;
+  return `<div class="chant"><button class="btn pink" data-solochant="${n}">I chanted ${n === todayN() ? 'today' : 'pasuram ' + n}</button>
+  <p class="hint" style="text-align:center;margin:8px 0 0">Counts in ${k === 1 ? 'your circle' : k === 2 ? 'both your circles' : `all ${k} of your circles`}.</p></div>`;
+}
+function setSoloBtn(b, isDone, n){
+  b.dataset.done = isDone ? '1' : '';
+  b.className = 'btn ' + (isDone ? 'green' : 'pink');
+  b.innerHTML = isDone ? 'Chanted ✓ <span style="font-weight:600;opacity:.85">· tap to undo</span>' : `I chanted ${n === todayN() ? 'today' : 'pasuram ' + n}`;
+}
 function viewSolo(n){
   stopCircle();
   app.className = 'page';
@@ -287,17 +301,31 @@ function viewSolo(n){
   <a class="back" href="#">‹ Home</a>
   ${daysHTML(n, new Set(), d => '#day-' + d)}
   ${verseHTML(n)}
-  <div class="sec" style="text-align:center"><h4 style="justify-content:center">Chant with friends</h4>
-  <p class="hint" style="margin:0 0 12px">Start a private circle to tick off each day together and nudge each other gently.</p>
-  <a class="btn pink" href="#start">Start a circle</a></div>
+  ${soloChantHTML(n)}
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   centerDay();
+  const sb = app.querySelector('[data-solochant]');
+  if (sb) chantedAll(n).then(d => { if (sb.isConnected) setSoloBtn(sb, d, n); });
 }
 
 // ---------- circle state ----------
 const C = {id: null, info: null, members: [], checks: {}, nudges: [], lotus: [], unsub: [], loaded: 0, missing: false, day: 1, asked: false};
 const meKey = () => 'tpc-me-' + C.id;
 const meId = () => { const id = ls.get(meKey()); return C.members.some(m => m.id === id) ? id : null; };
+// One chant counts in every circle you've joined on this phone.
+const myMemberships = () => Object.keys(myCircles()).map(cid => [cid, ls.get('tpc-me-' + cid)]).filter(([, mid]) => mid);
+function chantAll(day, on, skip){
+  const at = Date.now();
+  return Promise.all(myMemberships().filter(([cid]) => cid !== skip).map(([cid, mid]) => {
+    const r = db.collection('circles').doc(cid).collection('checks').doc(mid + '-' + day);
+    return (on ? r.set({who: mid, day, at}) : r.delete()).catch(() => {});
+  }));
+}
+async function chantedAll(day){
+  const list = myMemberships(); if (!list.length) return false;
+  try { const snaps = await Promise.all(list.map(([cid, mid]) => db.collection('circles').doc(cid).collection('checks').doc(mid + '-' + day).get()));
+    return snaps.some(x => x.exists); } catch(e) { return false; }
+}
 const me = () => C.members.find(m => m.id === meId()) || null;
 const mem = id => C.members.find(m => m.id === id);
 const avBg = m => AV[Math.max(0, C.members.indexOf(m)) % AV.length];
@@ -473,11 +501,17 @@ document.addEventListener('click', async e => {
   if (b.hasAttribute('data-join')) return openJoin();
   if (b.hasAttribute('data-invite')) return openInvite();
   if (b.hasAttribute('data-settings')) return openSettings();
+  if (b.dataset.solochant) {
+    const n = +b.dataset.solochant, on = !b.dataset.done;
+    setSoloBtn(b, on, n); await chantAll(n, on);
+    if (on) { bump('chants'); toast(myMemberships().length > 1 ? 'Marked in all your circles. Andal smiles!' : 'Marked in your circle. Andal smiles!'); }
+    return;
+  }
   const my = me();
   if (b.hasAttribute('data-chant') && my) {
     const id = my.id + '-' + C.day;
-    if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); }
-    else { const rec = {who: my.id, day: C.day, at: Date.now()}; C.checks[id] = rec; renderCircle(); bump('chants'); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new petal opens on your circle lotus.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others so the petal can open.'][C.day % 3]); await write('checks', id, rec); }
+    if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); chantAll(C.day, false, C.id); }
+    else { const rec = {who: my.id, day: C.day, at: Date.now()}; C.checks[id] = rec; renderCircle(); bump('chants'); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new petal opens on your circle lotus.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others so the petal can open.'][C.day % 3]); await write('checks', id, rec); chantAll(C.day, true, C.id); }
     return;
   }
   if (b.dataset.kili && my) {
