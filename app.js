@@ -326,8 +326,16 @@ function renderCircle(){
 }
 
 // ---------- dialogs ----------
-function openJoin(){ $('joinTitle').textContent = 'Join ' + (C.info?.name || 'the circle'); $('joinName').value = ''; $('joinDlg').showModal(); $('joinName').focus(); }
+function openJoin(){ $('joinTitle').textContent = 'Join ' + (C.info?.name || 'the circle'); $('joinName').value = '';
+  const ms = C.members || [];
+  $('joinMine').hidden = !ms.length; $('joinHint').hidden = !!ms.length;
+  $('joinWho').innerHTML = ms.map(m => `<button type="button" class="pill" data-me="${esc(m.id)}"><span class="av" style="background:${avBg(m)}">${initial(m)}</span>${esc(m.name)}</button>`).join(''); $('joinDlg').showModal(); $('joinName').focus(); }
 $('joinLater').onclick = () => $('joinDlg').close();
+$('joinWho').addEventListener('click', e => {
+  const b = e.target.closest('[data-me]'); if (!b) return;
+  const m = mem(b.dataset.me); if (!m) return;
+  ls.set(meKey(), m.id); $('joinDlg').close(); toast(`Welcome back, ${m.name}!`); renderCircle();
+});
 $('joinForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('joinName').value.trim().slice(0, 24); if (!name) return;
@@ -349,6 +357,7 @@ $('closeInvite').onclick = () => $('inviteDlg').close();
 function openSettings(){
   const my = me(); if (!my) return;
   $('setMe').value = my.name;
+  $('otherPhone').href = 'https://wa.me/?text=' + encodeURIComponent(`My Thiruppavai circle "${C.info.name}". Open this on my other phone and tap my name (${my.name}): ${circleLink(C.id)}`);
   $('ownerBits').hidden = !isOwner();
   if (isOwner()) {
     $('setCircle').value = C.info.name;

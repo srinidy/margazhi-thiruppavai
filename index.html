@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- When you upload new files, raise ?v=6 below to ?v=7 and update the "Version" line, so phones load the new files. -->
+<!-- When you upload new files, raise ?v=7 below to ?v=8 and update the "Version" line, so phones load the new files. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdebef">
 <title>Thiruppavai Circles</title>
@@ -11,7 +11,7 @@
 <meta property="og:description" content="Thirty Margazhi mornings with Andal, together with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@400;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -45,7 +45,8 @@
 
 <dialog id="joinDlg"><form id="joinForm">
 <h3 id="joinTitle">Join the circle</h3>
-<p class="hint" style="margin:0">Type your name once. Your ticks are saved under it on this phone.</p>
+<div id="joinMine" hidden><p class="hint" style="margin:0 0 8px;font-weight:700;color:var(--ink)">Already in this circle? Tap your name.</p><div class="who" id="joinWho"></div><p class="hint" style="margin:14px 0 0;font-weight:700;color:var(--ink)">New here? Type your name.</p></div>
+<p class="hint" style="margin:0" id="joinHint">Type your name once. Your ticks are saved under it on this phone.</p>
 <input class="t" id="joinName" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name" required>
 <div class="row"><button class="btn pink">Join</button><button class="btn ghost" type="button" id="joinLater">Just reading</button></div>
 </form></dialog>
@@ -70,13 +71,14 @@
 <div id="memberList" style="margin-top:10px"></div>
 </div>
 <div class="row"><button class="btn pink" value="save">Save</button><button class="btn ghost" type="button" id="closeSet">Close</button></div>
+<a class="btn ghost" id="otherPhone" target="_blank" rel="noopener">📱 Use on another phone</a>
 <button type="button" class="link" id="switchMe">Not you? Switch person on this phone</button>
 </form></dialog>
 
 <footer class="foot">
 <div class="footbtns"><button type="button" class="pill" id="fbOpen">💬 Send feedback</button><a class="pill coffee" id="coffee" target="_blank" rel="noopener" hidden>☕ Buy me a coffee</a></div>
 <p id="madeBy"></p>
-<p class="ver">Version 6 · 20 Dec 2026</p>
+<p class="ver">Version 7 · 20 Dec 2026</p>
 </footer>
 
 <dialog id="fbDlg"><form id="fbForm">
@@ -89,10 +91,10 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=6"></script>
-<script src="creator.js?v=6"></script>
-<script src="pasurams.js?v=6"></script>
-<script src="videos.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="firebase-config.js?v=7"></script>
+<script src="creator.js?v=7"></script>
+<script src="pasurams.js?v=7"></script>
+<script src="videos.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
