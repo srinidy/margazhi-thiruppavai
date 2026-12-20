@@ -143,7 +143,7 @@ function sikkuSVG(m, n, doneDays, cls, ink){
   }
   const vw = W * S / 2 + 27, vh = H * S / 2 + 27;
   return ink ? `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" aria-hidden="true">${s}</g></svg>`
-    : `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" role="img" aria-label="Your sikku kolam with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
+    : `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" role="img" aria-label="Your Margazhi thread with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
 }
 // Circle kolam: lotus mandala. A small lotus at the centre, then 10 big petals (days 1-10) and 20 small petals (days 11-30).
 // A petal opens fully when everyone in the circle has chanted that day; until then its outline is drawn in part.
@@ -252,7 +252,7 @@ function viewHome(){
       <li><b>Start a circle</b> and give it a name, like "Our Family Margazhi".</li>
       <li><b>Send its link</b> to your people on WhatsApp. They tap it and type their name. That's it, no app or sign-up.</li>
       <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus 🌸 or a gentle nudge from Kili 🦜.</li>
-      <li><b>Two kolams grow:</b> your own sikku kolam is inked in, dot by dot, each day you chant, and the circle's lotus kolam opens a petal each day <i>everyone</i> has. Finish together by Bhogi.</li>
+      <li><b>Two kolams grow:</b> your own <b>Margazhi thread</b> is woven in, dot by dot, each day you chant, and the circle's lotus kolam opens a petal each day <i>everyone</i> has. Finish together by Bhogi.</li>
     </ol>
     <p class="howsub">🔒 Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>
   </div>
@@ -389,10 +389,10 @@ function renderCircle(){
     <li><b>Everyone here</b> reads the same pasuram each day and taps <b>I chanted</b> when done.</li>
     <li><b>See who's done</b> in the list above. Send a lotus 🌸 to cheer them, or <b>Send Kili</b> 🦜 to gently remind someone who hasn't yet.</li>
     <li><b>Missed a day?</b> Tap any earlier day at the top and catch up. Nothing is lost.</li>
-    <li><b>My kolam</b> is just yours: a sikku kolam whose loops are inked in, dot by dot, each day you chant. <b>Our circle's kolam</b> is a lotus: a petal opens fully only when everyone has chanted that day.</li>
+    <li><b>My Margazhi thread</b> is just yours: one unbroken line, woven in dot by dot, each day you chant. <b>Our circle's kolam</b> is a lotus: a petal opens fully only when everyone has chanted that day.</li>
     <li><b>To add people</b>, tap Invite friends and send the green circle link. To use this on another phone, open Settings.</li>
   </ul></details>
-  ${my ? `<div class="sec"><h4>My kolam</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty dots woven! Your kolam is complete.' : 'Just yours: a sikku kolam, one line woven around 30 dots. Each morning you chant, the loops around that day\'s dot are inked in.'}</p></div></div>` : ''}
+  ${my ? `<div class="sec"><h4>My Margazhi thread</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty dots woven! Your Margazhi thread is complete.' : 'One unbroken line around 30 dots, just yours. Each morning you chant, the loops around that day\'s dot are woven in.'}</p></div></div>` : ''}
   <div class="sec"><h4>Our circle's kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'A petal for each day: it starts to open as friends chant, and fully opens when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
