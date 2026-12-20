@@ -36,6 +36,7 @@ const clampDay = n => Math.min(30, Math.max(1, n));
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const base = () => location.href.split('#')[0];
 const circleLink = id => base() + '#c-' + id;
+const appShare = () => 'https://wa.me/?text=' + encodeURIComponent(`🦜 Thiruppavai Circles: one pasuram a day this Margazhi, with your own little group of friends. Start your own private circle (free, no app, no sign-up): ${base()}`);
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
 const kiliSvg = (w) => `<svg viewBox="0 0 160 205" style="width:${w}px" aria-hidden="true"><use href="#parrot"/></svg>`;
 const lotusSvg = `<svg viewBox="0 0 40 30" aria-hidden="true"><use href="#lotus"/></svg>`;
@@ -45,6 +46,7 @@ const pref = {
   lang: ls.get('tpc-lang') || 'both',
   sleep: ls.get('tpc-sleep') === '1',
   big: ls.get('tpc-big') === '1',
+  mlang: ls.get('tpc-mlang') || 'en',
 };
 function applyBig(){ document.documentElement.style.setProperty('--fs', pref.big ? 1.18 : 1); }
 applyBig();
@@ -130,6 +132,7 @@ function greeting(){
 // ---------- verse block (shared by solo and circle views) ----------
 function verseHTML(n, kind = 'friends'){
   const p = P[n - 1], lines = pref.sleep ? 2 : 8, A = AUD[kind] || AUD.friends;
+  const T = (window.PASURAMS_TA || [])[n - 1], ta = pref.mlang === 'ta' && !!T;
   const ln = i => pref.lang === 'ta' ? `<p class="ln ta" lang="ta">${esc(p.ta[i])}</p>`
     : pref.lang === 'en' ? `<p class="ln en">${esc(p.en[i])}</p>`
     : `<p class="ln"><span class="ta" lang="ta">${esc(p.ta[i])}</span><br><span class="en">${esc(p.en[i])}</span></p>`;
@@ -143,10 +146,11 @@ function verseHTML(n, kind = 'friends'){
   </div>
   <div class="verse ${pref.lang === 'en' ? 'only-en' : ''}">${Array.from({length: lines}, (_, i) => ln(i)).join('')}
   ${pref.sleep ? `<button class="more" data-sleep>Show all 8 lines</button>` : ''}</div>
-  <div class="deep">
-    <div class="c m1"><h5>Meaning</h5>${esc(p.m)}</div>
-    ${pref.sleep ? '' : `<div class="c m2"><h5>A word to hold · <i lang="ta">${esc(p.w.ta)}</i></h5><b>${esc(p.w.tr)}.</b> ${esc(p.w.t)}</div>`}
-    <div class="c m3"><h5>For today</h5><p>${esc(A.own ? p.f : p.g)}</p></div>
+  <div class="deep${ta ? ' in-ta' : ''}" ${ta ? 'lang="ta"' : ''}>
+    <div class="mlang"><span>${ta ? 'விளக்கம்' : 'Meaning in'}</span><div class="seg" role="group" aria-label="Meaning language">${[['en','English'],['ta','தமிழ்']].map(([k,l]) => `<button data-mlang="${k}" aria-pressed="${(ta ? 'ta' : 'en') === k}">${l}</button>`).join('')}</div></div>
+    <div class="c m1"><h5>${ta ? 'பொருள்' : 'Meaning'}</h5>${esc(ta ? T.m : p.m)}</div>
+    ${pref.sleep ? '' : `<div class="c m2"><h5>${ta ? 'மனதில் வைக்க ஒரு சொல்' : 'A word to hold'} · <i lang="ta">${esc(p.w.ta)}</i></h5>${ta ? '' : `<b>${esc(p.w.tr)}.</b> `}${esc(ta ? T.w : p.w.t)}</div>`}
+    <div class="c m3"><h5>${ta ? 'இன்றைக்கு' : 'For today'}</h5><p>${esc(ta ? (A.own ? T.f : T.g) : (A.own ? p.f : p.g))}</p></div>
     ${listenHTML(n)}
   </div>`;
 }
@@ -192,6 +196,7 @@ function viewHome(){
   <div class="stack"><a class="btn pink" href="#start">Start a circle</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
   <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn green" style="width:auto">Open</button></form>
   <p class="note">Circles are private. Only people with your link can see or join.</p>
+  <a class="wa" style="display:block;text-align:center;margin:6px 20px 0" target="_blank" rel="noopener" href="${appShare()}">🌸 Share the app with friends ↗</a>
   ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
   <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
 }
@@ -313,7 +318,7 @@ function renderCircle(){
   app.className = 'page';
   app.innerHTML = `${lotusKolam()}
   <a class="back" href="#">‹ Home</a>
-  <div class="circlebar" style="padding-top:4px"><h2>${esc(C.info.name)}</h2><small>${C.members.length} ${C.members.length === 1 ? 'friend' : 'friends'} · ${t < 1 ? 'starts ' + fmt(START) : t > 30 ? 'Margazhi complete' : 'Day ' + t + ' of 30'}</small></div>
+  <div class="circlebar" style="padding-top:4px"><h2>${esc(C.info.name)}</h2><small>🔒 Private circle · ${C.members.length} ${C.members.length === 1 ? 'friend' : 'friends'} · ${t < 1 ? 'starts ' + fmt(START) : t > 30 ? 'Margazhi complete' : 'Day ' + t + ' of 30'}</small></div>
   <div class="cacts"><button class="pill" data-invite>Invite friends</button>${my ? `<button class="pill" data-settings>Settings</button>` : `<button class="pill" data-join>Join</button>`}</div>
   ${banner}
   ${daysHTML(n, mineDone, d => `#c-${C.id}-${d}`)}
@@ -331,6 +336,7 @@ function openJoin(){ $('joinTitle').textContent = 'Join ' + (C.info?.name || 'th
   $('joinMine').hidden = !ms.length; $('joinHint').hidden = !!ms.length;
   $('joinWho').innerHTML = ms.map(m => `<button type="button" class="pill" data-me="${esc(m.id)}"><span class="av" style="background:${avBg(m)}">${initial(m)}</span>${esc(m.name)}</button>`).join(''); $('joinDlg').showModal(); $('joinName').focus(); }
 $('joinLater').onclick = () => $('joinDlg').close();
+$('joinOwn').onclick = () => $('joinDlg').close();
 $('joinWho').addEventListener('click', e => {
   const b = e.target.closest('[data-me]'); if (!b) return;
   const m = mem(b.dataset.me); if (!m) return;
@@ -348,8 +354,8 @@ $('joinForm').addEventListener('submit', async e => {
 });
 function openInvite(){
   const link = circleLink(C.id);
-  $('inviteLink').textContent = link;
-  $('waInvite').href = 'https://wa.me/?text=' + encodeURIComponent(`Join our Thiruppavai circle "${C.info.name}" for Margazhi. One pasuram a day, together: ${link}`);
+  $('inviteLink').textContent = link; $('inviteName').textContent = C.info.name; $('waApp').href = appShare();
+  $('waInvite').href = 'https://wa.me/?text=' + encodeURIComponent(`🔒 Join our private Thiruppavai circle "${C.info.name}" this Margazhi. One pasuram a day, together. Tap to join us: ${link}`);
   $('inviteDlg').showModal();
 }
 $('copyInvite').onclick = async () => { try { await navigator.clipboard.writeText($('inviteLink').textContent); toast('Link copied'); } catch(e) { toast('Press and hold the link to copy it'); } };
@@ -391,6 +397,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
   if (b.dataset.play) return playVideo(+b.dataset.play);
   if (b.id === 'haveLink') { $('pasteForm').hidden = false; $('pasteLink').focus(); return; }
+  if (b.dataset.mlang) { pref.mlang = b.dataset.mlang; ls.set('tpc-mlang', pref.mlang); route(); return; }
   if (b.dataset.lang) { pref.lang = b.dataset.lang; ls.set('tpc-lang', pref.lang); route(); return; }
   if (b.hasAttribute('data-big')) { pref.big = !pref.big; ls.set('tpc-big', pref.big ? '1' : '0'); applyBig(); route(); return; }
   if (b.hasAttribute('data-sleep')) { pref.sleep = !pref.sleep; ls.set('tpc-sleep', pref.sleep ? '1' : '0'); route(); return; }

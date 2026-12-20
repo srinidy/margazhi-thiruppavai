@@ -153,3 +153,11 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;line-height:1.45}
 .who{display:flex;flex-wrap:wrap;gap:8px}
 .who .pill{display:inline-flex;align-items:center;gap:8px;padding:0 14px 0 5px;min-height:44px;cursor:pointer}
 .who .av{width:32px;height:32px;font-size:15px}
+.mlang{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.mlang>span{font-weight:700;font-size:14px;color:var(--pencil)}
+.deep.in-ta .c{font-family:"Noto Serif Tamil",Nunito,serif;line-height:1.75}
+.lk{border-radius:18px;padding:14px;display:grid;gap:10px}
+.lk.circle{background:var(--parrot-l);border:1.5px solid #c5dfba}
+.lk.app{background:var(--lotus-l);border:1.5px solid #f3b8ca}
+.lk .lt{margin:0;font-weight:800;font-size:15px}
+.lk .btn{min-height:46px;font-size:15px}
