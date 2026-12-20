@@ -105,23 +105,42 @@ function lotusKolam(svg){
   return `<svg class="hk" viewBox="-120 -120 240 240" aria-hidden="true">${s}</g></svg>`;
 }
 // 6 x 5 pulli kolam: one loop per day. Fully coloured = everyone chanted; partly coloured = that share of the circle; dotted = none yet
-// Personal lotus kolam: 30 petals around a ring of pulli dots, one petal for each day you chanted
+// Personal sikku kolam: 5 x 6 pulli (30 dots, one per day) with a single unbroken line woven around them.
+// The line is traced like light between mirrors; the strokes around each dot are inked on the days you chant.
 function myKolam(doneDays){
-  const P2 = (r, a) => [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)];
-  const lens = (r1, r2, a, w) => { const [x1,y1] = P2(r1, a), [x2,y2] = P2(r2, a), m = (r1 + r2) / 2, [c1x,c1y] = P2(m, a + w), [c2x,c2y] = P2(m, a - w);
-    return `M${x1} ${y1} Q${c1x} ${c1y} ${x2} ${y2} Q${c2x} ${c2y} ${x1} ${y1}`; };
-  let s = '<g class="draw" fill="none" stroke-linecap="round">';
-  for (let i = 0; i < 8; i++) s += `<path d="${lens(4, 26, i * Math.PI / 4, 0.42)}" stroke="#9a8f82" stroke-width="1.1"/>`;
-  s += '<circle r="46" stroke="#cbbfae" stroke-width="1" stroke-dasharray="1.5 3.5"/>';
-  for (let d = 1; d <= 30; d++) {
-    const a = -Math.PI / 2 + (d - 1) * Math.PI / 15, on = doneDays.has(d), col = d % 3 === 0 ? '#5e9e55' : '#e2789b', fill = d % 3 === 0 ? '#e3f0dc' : '#fbe3ea';
-    s += on ? `<path d="${lens(54, 92, a, 0.13)}" stroke="${col}" stroke-width="1.6" fill="${fill}"/>`
-            : `<path d="${lens(54, 92, a, 0.13)}" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 3"/>`;
+  const m = 5, n = 6, W = 2 * m, H = 2 * n, K = 1.7, BU = 0.28, S = 15;
+  const dotOf = (p, d) => { const a = [p[0] + d[0], p[1]]; return (a[0] % 2 && a[1] % 2) ? a : [p[0], p[1] + d[1]]; };
+  const segs = []; let p = [1, 0], d = [1, 1], g = 0;
+  do {
+    const q = [p[0] + d[0], p[1] + d[1]]; segs.push({p, q, d: [...d], dot: dotOf(p, d)});
+    const nd = [...d]; if (q[0] === 0 || q[0] === W) nd[0] *= -1; if (q[1] === 0 || q[1] === H) nd[1] *= -1;
+    p = q; d = nd;
+  } while (!(p[0] === 1 && p[1] === 0 && d[0] === 1 && d[1] === 1) && ++g < 500);
+  const T = ([x, y]) => `${((x - W / 2) * S).toFixed(1)} ${((y - H / 2) * S).toFixed(1)}`;
+  const day = q => ((q[1] - 1) / 2) * m + (q[0] - 1) / 2 + 1;   // row by row, left to right
+  const pieces = {}; const add = (q, str) => { const k = day(q); (pieces[k] = pieces[k] || []).push(str); };
+  segs.forEach((sg, k) => {
+    const nx = segs[(k + 1) % segs.length], Q = sg.q, di = sg.d, dn = nx.d;
+    const A = [Q[0] - di[0] / 2, Q[1] - di[1] / 2], B = [Q[0] + dn[0] / 2, Q[1] + dn[1] / 2];
+    if (di[0] === dn[0] && di[1] === dn[1]) {
+      const M1 = [(sg.p[0] + Q[0]) / 2, (sg.p[1] + Q[1]) / 2], M2 = [(Q[0] + nx.q[0]) / 2, (Q[1] + nx.q[1]) / 2];
+      const c1 = [M1[0] + (M1[0] - sg.dot[0]) * BU + di[0] * .25, M1[1] + (M1[1] - sg.dot[1]) * BU + di[1] * .25];
+      const c2 = [M2[0] + (M2[0] - nx.dot[0]) * BU - dn[0] * .25, M2[1] + (M2[1] - nx.dot[1]) * BU - dn[1] * .25];
+      add(sg.dot, `M${T(A)} Q${T(c1)} ${T(Q)}`); add(nx.dot, `M${T(Q)} Q${T(c2)} ${T(B)}`);
+    } else {
+      add(sg.dot, `M${T(A)} C${T([A[0] + di[0] * K, A[1] + di[1] * K])} ${T([B[0] - dn[0] * K, B[1] - dn[1] * K])} ${T(B)}`);
+    }
+  });
+  let s = '<g class="draw" fill="none" stroke-linecap="round" stroke-linejoin="round">';
+  for (const [k, arr] of Object.entries(pieces)) {
+    const on = doneDays.has(+k), col = k % 3 === 0 ? '#5e9e55' : '#e2789b';
+    s += `<path d="${arr.join(' ')}" stroke="${on ? col : '#cbbfae'}" stroke-width="${on ? 2 : 1.1}"${on ? '' : ' stroke-dasharray="2.5 3"'}/>`;
   }
-  s += '<circle r="2.4" fill="#4a433b"/>';
-  for (let i = 0; i < 8; i++) { const [x, y] = P2(34, i * Math.PI / 4 + Math.PI / 8); s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#4a433b"/>`; }
-  for (let d = 0; d < 30; d++) { const [x, y] = P2(50, -Math.PI / 2 + (d + 0.5) * Math.PI / 15); s += `<circle cx="${x}" cy="${y}" r="1.5" fill="#4a433b"/>`; }
-  return `<svg class="mykolam" viewBox="-100 -100 200 200" role="img" aria-label="Your kolam with ${doneDays.size} of 30 petals drawn">${s}</g></svg>`;
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
+    const q = [2 * i + 1, 2 * j + 1], on = doneDays.has(day(q)), [x, y] = T(q).split(' ');
+    s += `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 2}" fill="${on ? (day(q) % 3 === 0 ? '#467f3f' : '#c4527a') : '#5a5148'}"/>`;
+  }
+  return `<svg class="mykolam" viewBox="-102 -114 204 228" role="img" aria-label="Your sikku kolam with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
 }
 function gridKolam(doneDays, cls, part){
   part = part || new Map();
@@ -220,7 +239,7 @@ function viewHome(){
       <li><b>Start a circle</b> and give it a name, like "Our Family Margazhi".</li>
       <li><b>Send its link</b> to your people on WhatsApp. They tap it and type their name. That's it, no app or sign-up.</li>
       <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus 🌸 or a gentle nudge from Kili 🦜.</li>
-      <li><b>Two kolams grow:</b> your own lotus blooms a petal each day you chant, and the circle's kolam fills a loop each day <i>everyone</i> has. Finish together by Bhogi.</li>
+      <li><b>Two kolams grow:</b> your own sikku kolam is inked in, dot by dot, each day you chant, and the circle's kolam fills a loop each day <i>everyone</i> has. Finish together by Bhogi.</li>
     </ol>
     <p class="howsub">🔒 Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>
   </div>
@@ -357,10 +376,10 @@ function renderCircle(){
     <li><b>Everyone here</b> reads the same pasuram each day and taps <b>I chanted</b> when done.</li>
     <li><b>See who's done</b> in the list above. Send a lotus 🌸 to cheer them, or <b>Send Kili</b> 🦜 to gently remind someone who hasn't yet.</li>
     <li><b>Missed a day?</b> Tap any earlier day at the top and catch up. Nothing is lost.</li>
-    <li><b>My kolam</b> is just yours: a petal for each day you chant. <b>Our circle's kolam</b> fills a loop only when everyone has chanted that day.</li>
+    <li><b>My kolam</b> is just yours: a sikku kolam whose loops are inked in, dot by dot, each day you chant. <b>Our circle's kolam</b> fills a loop only when everyone has chanted that day.</li>
     <li><b>To add people</b>, tap Invite friends and send the green circle link. To use this on another phone, open Settings.</li>
   </ul></details>
-  ${my ? `<div class="sec"><h4>My kolam</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty petals! Your lotus is in full bloom.' : 'Just yours: a petal blooms for every morning you chant.'}</p></div></div>` : ''}
+  ${my ? `<div class="sec"><h4>My kolam</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty dots woven! Your kolam is complete.' : 'Just yours: a sikku kolam, one line woven around 30 dots. Each morning you chant, the loops around that day\'s dot are inked in.'}</p></div></div>` : ''}
   <div class="sec"><h4>Our circle's kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'Each loop colours in as friends chant that day, and closes when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
