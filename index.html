@@ -64,6 +64,8 @@
 <div id="ownerBits" hidden>
 <label class="hint" for="setCircle" style="font-weight:700;color:var(--ink);display:block;margin-bottom:6px">Circle name</label>
 <input class="t" id="setCircle" maxlength="40" aria-label="Circle name">
+<label class="hint" for="setKind" style="font-weight:700;color:var(--ink);display:block;margin:10px 0 6px">Who's in this circle?</label>
+<select class="t" id="setKind"></select>
 <div id="memberList" style="margin-top:10px"></div>
 </div>
 <div class="row"><button class="btn pink" value="save">Save</button><button class="btn ghost" type="button" id="closeSet">Close</button></div>
@@ -75,6 +77,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="pasurams.js"></script>
+<script src="videos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

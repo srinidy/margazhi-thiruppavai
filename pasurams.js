@@ -1,4 +1,5 @@
-// Thiruppavai: Tamil text, transliteration, meaning, a word to hold, and a thought for today
+// Thiruppavai: Tamil text (ta), transliteration (en), meaning (m), a word to hold (w),
+// a thought for today for mothers' circles (f) and for everyone else (g)
 window.PASURAMS = [
 {
 "ta": [
@@ -27,7 +28,8 @@ window.PASURAMS = [
 "tr": "Narayana",
 "t": "Narayana means the refuge of all beings. Andal names her goal in the very first verse: not a boon, but Narayana himself. Everything the girls ask for over the next thirty days is really a reason to be near him."
 },
-"f": "Margazhi begins in the cold and the dark, before anyone is ready. So does motherhood. You don't need to be ready. Just awake enough for one line."
+"f": "Margazhi begins in the cold and the dark, before anyone is ready. So does motherhood. You don't need to be ready. Just awake enough for one line.",
+"g": "Margazhi begins in the cold and the dark, before anyone feels ready. You don't need to be ready. Just awake enough for one line."
 },
 {
 "ta": [
@@ -56,7 +58,8 @@ window.PASURAMS = [
 "tr": "aiyamum pichchaiyum",
 "t": "Two kinds of giving: alms offered with respect to the learned, and food given to anyone hungry. Andal's vow is not only about giving things up. It is about giving."
 },
-"f": "Vows look different this season. Maybe it isn't 'no ghee' but 'one kind word to myself before coffee'. Keep one small promise just for this month."
+"f": "Vows look different this season. Maybe it isn't 'no ghee' but 'one kind word to myself before coffee'. Keep one small promise just for this month.",
+"g": "Choose one small promise to keep just for this month: a kind word, a short walk, a call you've been putting off."
 },
 {
 "ta": [
@@ -85,7 +88,8 @@ window.PASURAMS = [
 "tr": "Ongi",
 "t": "Rising tall. Vamana came as a small boy asking for just three steps of land, then grew to span the earth and the sky. The God who arrives small and grows to hold everything."
 },
-"f": "Small beginnings grow. A tiny baby, a short verse, two quiet minutes in the morning: all of it can slowly fill a home with plenty."
+"f": "Small beginnings grow. A tiny baby, a short verse, two quiet minutes in the morning: all of it can slowly fill a home with plenty.",
+"g": "Small beginnings grow. Two quiet minutes in the morning can slowly change the whole day."
 },
 {
 "ta": [
@@ -110,11 +114,12 @@ window.PASURAMS = [
 ],
 "m": "Andal speaks to the rain itself. Lord of the rains, hold nothing back! Go deep into the ocean, draw up its water, rise roaring into the sky, and turn dark like the body of the Lord who was there before time. Flash like the discus in Padmanabha's mighty hand, thunder like his right-whorled conch, and pour down like the shower of arrows from his bow Saarngam, so the world may thrive and we may bathe happily in Margazhi.",
 "w": {
-"ta": "பற்பநாபன்",
+"ta": "பத்மநாபன்",
 "tr": "Padmanabha",
-"t": "The one with a lotus at his navel. From that lotus Brahma, and all of creation, blooms. For Andal even a rain cloud becomes a portrait of her beloved."
+"t": "The one with a lotus at his navel; Andal writes it the old Tamil way, பற்பநாபன். From that lotus Brahma, and all of creation, blooms. For Andal even a rain cloud becomes a portrait of her beloved."
 },
-"f": "Andal sees God in a storm cloud. Today, notice one ordinary thing, a yawn or a tiny curled hand, and let it remind you of something holy."
+"f": "Andal sees God in a storm cloud. Today, notice one ordinary thing, a yawn or a tiny curled hand, and let it remind you of something holy.",
+"g": "Andal sees God in a storm cloud. Today, notice one ordinary thing and let it remind you of something holy."
 },
 {
 "ta": [
@@ -143,7 +148,8 @@ window.PASURAMS = [
 "tr": "Damodara",
 "t": "The one with a rope around his belly. It remembers Yashoda tying little Krishna to a mortar after he stole the butter. Of all his grand names, Andal picks the one a tired mother gave him."
 },
-"f": "Yashoda's rope was love, not punishment. On the stretched-thin days, remember that God himself chose to be held, fed and scolded by a mother."
+"f": "Yashoda's rope was love, not punishment. On the stretched-thin days, remember that God himself chose to be held, fed and scolded by a mother.",
+"g": "Of all of Krishna's grand names, Andal picks the one his mother gave him. Tender names matter most. Call someone dear by theirs today."
 },
 {
 "ta": [
@@ -172,7 +178,8 @@ window.PASURAMS = [
 "tr": "Pillaai",
 "t": "Little one. The first friend Andal wakes is the youngest, someone new to the vow. She starts gently, with the beginner."
 },
-"f": "If you're new to all of this, the verses or motherhood or both, you are exactly who Andal was singing for first."
+"f": "If you're new to all of this, the verses or motherhood or both, you are exactly who Andal was singing for first.",
+"g": "If you're new to the Thiruppavai, you are exactly who Andal was singing for first. Begin gently."
 },
 {
 "ta": [
@@ -201,7 +208,8 @@ window.PASURAMS = [
 "tr": "Kesava",
 "t": "The one with beautiful hair, and also the one who defeated the horse-demon Keshi. A name both tender and brave."
 },
-"f": "Andal hears music in the noise of a waking home: birds, bangles, a churning pot. The kettle, the washing machine, your baby's first coo are part of the song too."
+"f": "Andal hears music in the noise of a waking home: birds, bangles, a churning pot. The kettle, the washing machine, your baby's first coo are part of the song too.",
+"g": "Andal hears music in the noise of a waking home. Listen to the morning sounds around you today. They're part of the song too."
 },
 {
 "ta": [
@@ -230,7 +238,8 @@ window.PASURAMS = [
 "tr": "Aavaa endru",
 "t": "'Ah, ah!' The sound of someone deeply moved. Andal imagines God sighing with tenderness the moment he sees them."
 },
-"f": "'We held the others back so we could come for you.' That's what a circle is. Today, wait for someone, or let someone wait for you."
+"f": "'We held the others back so we could come for you.' That's what a circle is. Today, wait for someone, or let someone wait for you.",
+"g": "'We held the others back so we could come for you.' That's what a circle is. Today, wait for someone, or let someone wait for you."
 },
 {
 "ta": [
@@ -259,7 +268,8 @@ window.PASURAMS = [
 "tr": "Madhava",
 "t": "The husband of Ma, Lakshmi. Andal often reaches God through the Mother who is always beside him."
 },
-"f": "Andal teases her sleepy cousin, but with so much love. If you're the one asleep today, that's alright. Your circle will keep calling, kindly."
+"f": "Andal teases her sleepy cousin, but with so much love. If you're the one asleep today, that's alright. Your circle will keep calling, kindly.",
+"g": "Andal teases her sleepy cousin, but with love. If you're the slow one today, that's alright. Your circle will keep calling, kindly."
 },
 {
 "ta": [
@@ -288,7 +298,8 @@ window.PASURAMS = [
 "tr": "Thuzhaai",
 "t": "Tulasi, holy basil, Krishna's favourite garland. Its scent is how the girls know he is near."
 },
-"f": "A little humour inside a holy song: even Andal jokes about sleep. Rest is a gift. Take some today without guilt."
+"f": "A little humour inside a holy song: even Andal jokes about sleep. Rest is a gift. Take some today without guilt.",
+"g": "Even Andal jokes about sleep. Rest is a gift. Take some today without guilt."
 },
 {
 "ta": [
@@ -317,7 +328,8 @@ window.PASURAMS = [
 "tr": "Mugil vannan",
 "t": "The one the colour of a rain cloud: dark, cool and full of life-giving rain."
 },
-"f": "Your friends have come all the way into the courtyard for you. Let today remind you that you are wanted, even on the quiet days."
+"f": "Your friends have come all the way into the courtyard for you. Let today remind you that you are wanted, even on the quiet days.",
+"g": "Your friends have come all the way into the courtyard for you. You are wanted, even on your quiet days."
 },
 {
 "ta": [
@@ -346,7 +358,8 @@ window.PASURAMS = [
 "tr": "Kandrukku irangi",
 "t": "Melting for her calf. The buffalo's milk flows just from thinking of her little one. Andal saw a mother's love as something that overflows on its own."
 },
-"f": "Milk flowing just from a mother's thought of her calf. Nursing or not, your love for your baby flows like that: without effort and without measure."
+"f": "Milk flowing just from a mother's thought of her calf. Nursing or not, your love for your baby flows like that: without effort and without measure.",
+"g": "Love that overflows on its own, like milk for a calf. Think of someone who loves you like that, and tell them."
 },
 {
 "ta": [
@@ -375,7 +388,8 @@ window.PASURAMS = [
 "tr": "Velli ezhundhu",
 "t": "Venus has risen. Andal names a real dawn sky she watched herself: the morning star rising as Jupiter sets."
 },
-"f": "Andal looked up at the sky before dawn. If you're up for a night feed, look out of the window for the morning star. It kept her company too."
+"f": "Andal looked up at the sky before dawn. If you're up for a night feed, look out of the window for the morning star. It kept her company too.",
+"g": "Andal watched the morning star before dawn. Look out of a window today and notice the sky."
 },
 {
 "ta": [
@@ -404,7 +418,8 @@ window.PASURAMS = [
 "tr": "Pangayak kannaan",
 "t": "The lotus-eyed one. His eyes open like lotuses at sunrise, just as the lilies in the pond are opening."
 },
-"f": "The friend who promised to wake everyone overslept. It happens. Promises made in love can still be kept a little late."
+"f": "The friend who promised to wake everyone overslept. It happens. Promises made in love can still be kept a little late.",
+"g": "The friend who promised to wake everyone overslept. Promises made in love can still be kept a little late."
 },
 {
 "ta": [
@@ -433,7 +448,8 @@ window.PASURAMS = [
 "tr": "Ilang kiliye",
 "t": "Little parrot. Andal, who is always shown holding a parrot, calls her sleepy friend one. This is where our Kili comes from."
 },
-"f": "This verse is pure friendship: teasing, excuses, laughter. Send someone in your circle something silly today."
+"f": "This verse is pure friendship: teasing, excuses, laughter. Send someone in your circle something silly today.",
+"g": "This verse is pure friendship: teasing, excuses, laughter. Send someone in your circle something silly today."
 },
 {
 "ta": [
@@ -462,7 +478,8 @@ window.PASURAMS = [
 "tr": "Neya nilaik kadhavam",
 "t": "The door frame full of love. Even the door of Krishna's house is made of affection."
 },
-"f": "Andal asks the gatekeeper first, politely. Sometimes the way in is through the helpers. Let someone help you today."
+"f": "Andal asks the gatekeeper first, politely. Sometimes the way in is through the helpers. Let someone help you today.",
+"g": "Andal asks the gatekeeper first, politely. Sometimes the way in is through the helpers. Thank one of yours today."
 },
 {
 "ta": [
@@ -491,7 +508,8 @@ window.PASURAMS = [
 "tr": "Ambarame thanneere sore",
 "t": "Clothes, water, food: the three things Nandagopa gives freely. Andal honours Krishna's parents for the everyday work of caring."
 },
-"f": "Before waking Krishna, Andal honours the ones who feed and clothe him. Feeding and dressing a little one is holy work. Today, that is your worship."
+"f": "Before waking Krishna, Andal honours the ones who feed and clothe him. Feeding and dressing a little one is holy work. Today, that is your worship.",
+"g": "Before waking Krishna, Andal honours the ones who feed and clothe him. Thank someone who quietly takes care of you."
 },
 {
 "ta": [
@@ -520,7 +538,8 @@ window.PASURAMS = [
 "tr": "Nappinnai",
 "t": "Krishna's beloved among the cowherds, seen as Lakshmi herself. Andal asks her to speak for the girls: reaching God through the Mother."
 },
-"f": "When asking directly feels hard, Andal goes to a woman first. Lean on the women around you today."
+"f": "When asking directly feels hard, Andal goes to a woman first. Lean on the women around you today.",
+"g": "When asking directly feels hard, Andal finds someone to speak for her. It's alright to ask for help through a friend."
 },
 {
 "ta": [
@@ -549,7 +568,8 @@ window.PASURAMS = [
 "tr": "Kutthu vilakku",
 "t": "The tall brass standing lamp found in Tamil homes, lit at dawn and at dusk."
 },
-"f": "Picture a kutthu vilakku, or light one if you can: a small, steady flame for a long day. You are that flame for your little one."
+"f": "Picture a kutthu vilakku, or light one if you can: a small, steady flame for a long day. You are that flame for your little one.",
+"g": "Picture a kutthu vilakku: a small, steady flame for a long day. Be that steady light for someone today."
 },
 {
 "ta": [
@@ -578,7 +598,8 @@ window.PASURAMS = [
 "tr": "Ukkamum thattoliyum",
 "t": "A fan and a mirror. Among all the grand requests, two small everyday things."
 },
-"f": "It's alright to ask for small, practical help. Name one small thing you need today, and ask for it."
+"f": "It's alright to ask for small, practical help. Name one small thing you need today, and ask for it.",
+"g": "Among grand requests, a fan and a mirror. Name one small, practical thing you need today, and ask for it."
 },
 {
 "ta": [
@@ -607,7 +628,8 @@ window.PASURAMS = [
 "tr": "Sudare",
 "t": "O radiant flame. The light that came into the world as a cowherd child."
 },
-"f": "The girls come like warriors who have laid down their weapons. Some days, letting go is the strength. Put one thing down today."
+"f": "The girls come like warriors who have laid down their weapons. Some days, letting go is the strength. Put one thing down today.",
+"g": "The girls come like warriors laying down their weapons. Some days, letting go is the strength. Put one thing down today."
 },
 {
 "ta": [
@@ -636,7 +658,8 @@ window.PASURAMS = [
 "tr": "Siruch chiridhe",
 "t": "Little by little. Andal doesn't ask him to open his eyes all at once, just slowly, like a bud."
 },
-"f": "'Little by little.' Healing after birth happens like this: slowly, a little each day. Every little bit counts."
+"f": "'Little by little.' Healing after birth happens like this: slowly, a little each day. Every little bit counts.",
+"g": "'Little by little.' Most good things open slowly, like a bud. Be patient with whatever is unfolding in you."
 },
 {
 "ta": [
@@ -665,7 +688,8 @@ window.PASURAMS = [
 "tr": "Poovaippoo vannaa",
 "t": "Colour of the kaya flower, a small blue-violet bloom. Andal is always reaching for nature to describe his colour."
 },
-"f": "Even a lion stretches before it rises. Take your time getting going today."
+"f": "Even a lion stretches before it rises. Take your time getting going today.",
+"g": "Even a lion stretches before it rises. Take your time getting going today."
 },
 {
 "ta": [
@@ -694,7 +718,8 @@ window.PASURAMS = [
 "tr": "Potri",
 "t": "Praise be. Six times in a row, each for a different deed: a whole life of Krishna in six lines."
 },
-"f": "Try six 'potri's of your own today: six things to praise in your baby, your body, your people. Say them out loud."
+"f": "Try six 'potri's of your own today: six things to praise in your baby, your body, your people. Say them out loud.",
+"g": "Try six 'potri's of your own: six things in your life worth praising. Say them out loud."
 },
 {
 "ta": [
@@ -723,7 +748,8 @@ window.PASURAMS = [
 "tr": "Orutthi maganaai",
 "t": "As the son of one woman. Devaki gave birth to Krishna; Yashoda raised him. Andal honours both as his mother."
 },
-"f": "Krishna had two mothers, and both were truly his. However your baby came to you, and whoever helps you raise them, it is all motherhood."
+"f": "Krishna had two mothers, and both were truly his. However your baby came to you, and whoever helps you raise them, it is all motherhood.",
+"g": "Krishna had two mothers, and both were truly his. Remember everyone who has raised you, in big ways and small."
 },
 {
 "ta": [
@@ -752,7 +778,8 @@ window.PASURAMS = [
 "tr": "Aalin ilaiyaai",
 "t": "You who lay on a banyan leaf: God as a baby floating on the waters at the end of time, holding the whole universe inside his tiny belly."
 },
-"f": "The whole universe, held in a baby on a leaf. Look at your little one today. The whole world, so small."
+"f": "The whole universe, held in a baby on a leaf. Look at your little one today. The whole world, so small.",
+"g": "The whole universe, held in a baby on a leaf. Look for something vast in something small today."
 },
 {
 "ta": [
@@ -781,7 +808,8 @@ window.PASURAMS = [
 "tr": "Koodaarai",
 "t": "Those who don't come near. Govinda wins over even them. The verse gives today its name: Koodaravalli."
 },
-"f": "Today is Koodaravalli. Many homes make sakkarai pongal or akkaravadisal dripping with ghee, eaten together. Share something sweet with your circle, even just a photo of your tea."
+"f": "Today is Koodaravalli. Many homes make sakkarai pongal or akkaravadisal dripping with ghee, eaten together. Share something sweet with your circle, even just a photo of your tea.",
+"g": "Today is Koodaravalli. Many homes make sakkarai pongal dripping with ghee, eaten together. Share something sweet with your circle, even just a photo of your tea."
 },
 {
 "ta": [
@@ -810,7 +838,8 @@ window.PASURAMS = [
 "tr": "Sirupaer",
 "t": "Little names, pet names. The girls apologise for calling God by nicknames, and Andal keeps every one of them in the song."
 },
-"f": "Love is often small and silly. The nicknames you give your baby are a kind of prayer too."
+"f": "Love is often small and silly. The nicknames you give your baby are a kind of prayer too.",
+"g": "Love is often small and silly. The nicknames we give the people we love are a kind of prayer too."
 },
 {
 "ta": [
@@ -839,7 +868,8 @@ window.PASURAMS = [
 "tr": "Sitranj chirukaale",
 "t": "Very, very early in the morning. The heart of the Thiruppavai: they came at dawn, not for the drum, but for him."
 },
-"f": "'We didn't come for the drum. We came for you.' Your circle didn't come for ticks either. You came for each other."
+"f": "'We didn't come for the drum. We came for you.' Your circle didn't come for ticks either. You came for each other.",
+"g": "'We didn't come for the drum. We came for you.' Your circle didn't come for ticks either. You came for each other."
 },
 {
 "ta": [
@@ -868,6 +898,7 @@ window.PASURAMS = [
 "tr": "Kodhai",
 "t": "Andal's own name, meaning a garland. She wore the garland meant for God before offering it, and he accepted it gladly. So she is remembered as the one who gave what she had first worn."
 },
-"f": "You finished thirty mornings. Whatever was missed, whatever was half-whispered at 3 a.m., Andal promises grace everywhere. Well done, all of you."
+"f": "You finished thirty mornings. Whatever was missed, whatever was half-whispered at 3 a.m., Andal promises grace everywhere. Well done, all of you.",
+"g": "You finished thirty mornings. Whatever was missed, Andal promises grace everywhere. Well done, all of you."
 }
 ];

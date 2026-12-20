@@ -5,9 +5,10 @@ service cloud.firestore {
     match /circles/{cid} {
       allow get: if true;
       allow list, delete: if false;
-      allow create, update: if request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt'])
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt', 'kind'])
                             && request.resource.data.name is string
-                            && request.resource.data.name.size() <= 40;
+                            && request.resource.data.name.size() <= 40
+                            && (!('kind' in request.resource.data) || request.resource.data.kind is string);
       match /{sub}/{id} {
         allow read: if sub in ['members', 'checks', 'nudges', 'lotus'];
         allow write: if sub in ['members', 'checks', 'nudges', 'lotus']

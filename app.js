@@ -14,6 +14,16 @@
 const P = window.PASURAMS;
 const START = new Date(2026, 11, 16); // Margazhi 1 = 16 Dec 2026; day 30 = 14 Jan 2027 (Bhogi)
 const SPECIAL = {27: 'Koodaravalli', 30: 'Bhogi'};
+// Who a circle is for: sets the short-read button and which "For today" thought is shown
+const AUD = {
+  moms:    {label: 'New mothers',           short: "Baby's asleep", own: true},
+  work:    {label: 'Working professionals', short: '2-minute read'},
+  students:{label: 'Students',              short: 'Before class'},
+  elders:  {label: 'Retirees & elders',     short: 'Short read', big: true},
+  family:  {label: 'Family',                short: 'Short read'},
+  friends: {label: 'Friends',               short: 'Short read'},
+};
+const kindOf = () => (C.id && C.info && AUD[C.info.kind]) ? C.info.kind : 'friends';
 const AV = ['#e3f0dc', '#fbe3ea', '#f3e8d4', '#e8e4f3', '#fdeccc', '#dff0ef', '#f7e1f0', '#eef3d2'];
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -115,8 +125,8 @@ function greeting(){
 }
 
 // ---------- verse block (shared by solo and circle views) ----------
-function verseHTML(n){
-  const p = P[n - 1], lines = pref.sleep ? 2 : 8;
+function verseHTML(n, kind = 'friends'){
+  const p = P[n - 1], lines = pref.sleep ? 2 : 8, A = AUD[kind] || AUD.friends;
   const ln = i => pref.lang === 'ta' ? `<p class="ln ta" lang="ta">${esc(p.ta[i])}</p>`
     : pref.lang === 'en' ? `<p class="ln en">${esc(p.en[i])}</p>`
     : `<p class="ln"><span class="ta" lang="ta">${esc(p.ta[i])}</span><br><span class="en">${esc(p.en[i])}</span></p>`;
@@ -126,15 +136,36 @@ function verseHTML(n){
   <div class="tools">
     <div class="seg" role="group" aria-label="Lyrics">${[['both','Both'],['ta','தமிழ்'],['en','English']].map(([k,l]) => `<button data-lang="${k}" aria-pressed="${pref.lang === k}">${l}</button>`).join('')}</div>
     <button class="aa" data-big aria-pressed="${pref.big}" aria-label="Bigger text">Aa</button>
-    <button class="tog" data-sleep aria-pressed="${pref.sleep}"><span class="sw"></span>Baby's asleep</button>
+    <button class="tog" data-sleep aria-pressed="${pref.sleep}"><span class="sw"></span>${A.short}</button>
   </div>
   <div class="verse ${pref.lang === 'en' ? 'only-en' : ''}">${Array.from({length: lines}, (_, i) => ln(i)).join('')}
   ${pref.sleep ? `<button class="more" data-sleep>Show all 8 lines</button>` : ''}</div>
   <div class="deep">
     <div class="c m1"><h5>Meaning</h5>${esc(p.m)}</div>
     ${pref.sleep ? '' : `<div class="c m2"><h5>A word to hold · <i lang="ta">${esc(p.w.ta)}</i></h5><b>${esc(p.w.tr)}.</b> ${esc(p.w.t)}</div>`}
-    <div class="c m3"><h5>For today</h5><p>${esc(p.f)}</p></div>
+    <div class="c m3"><h5>For today</h5><p>${esc(A.own ? p.f : p.g)}</p></div>
+    ${listenHTML(n)}
   </div>`;
+}
+// ---------- listen along ----------
+const V = window.VIDEOS || {};
+const vidId = n => { const v = (V.days || {})[n]; return typeof v === 'string' && /^[\w-]{11}$/.test(v) ? v : null; };
+const listId = () => typeof V.playlist === 'string' && /^[\w-]{10,64}$/.test(V.playlist) ? V.playlist : null;
+function listenHTML(n){
+  const has = vidId(n) || listId();
+  const q = encodeURIComponent(`Thiruppavai pasuram ${n} ${P[n - 1].en[0].split(' ').slice(0, 3).join(' ')}`);
+  return `<div class="c listen"><h5>Listen along</h5>
+    ${has ? `<div class="vbox" id="vbox"><button class="play" data-play="${n}" aria-label="Play pasuram ${n}"><span class="tri"></span>Play pasuram ${n}</button></div>
+      <p class="hint" style="margin:6px 0 0">Plays from YouTube.</p>`
+    : `<p style="margin:0 0 10px">New to singing it? Listen first, then read along.</p>
+      <a class="btn ghost" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Find pasuram ${n} on YouTube ↗</a>`}</div>`;
+}
+function playVideo(n){
+  const box = $('vbox'); if (!box) return;
+  const v = vidId(n), l = listId();
+  const src = v ? `https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0`
+    : `https://www.youtube-nocookie.com/embed/videoseries?list=${l}&index=${n - 1}&autoplay=1&rel=0`;
+  box.innerHTML = `<iframe src="${src}" title="Pasuram ${n}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
 }
 function daysHTML(cur, doneSet, hrefFor){
   const t = todayN();
@@ -171,6 +202,8 @@ function viewStart(){
   <form class="form" id="startForm">
     <label>Name your circle<input class="t" id="cName" maxlength="40" placeholder="Velachery Ammas" required><span class="hint">Only your friends will see this.</span></label>
     <label>Your name<input class="t" id="cMe" maxlength="24" placeholder="Your name" autocomplete="nickname" required></label>
+    <fieldset class="aud"><legend>Who's in this circle?</legend><span class="hint">Shapes the daily thought and the short-read option.</span>
+      <div class="chips">${Object.entries(AUD).map(([k, a]) => `<label><input type="radio" name="kind" value="${k}" ${k === 'friends' ? 'checked' : ''}><span>${a.label}</span></label>`).join('')}</div></fieldset>
     <button class="btn pink">Create our circle</button>
   </form>
   <p class="note">Kili will remind your friends gently. No streaks, no pressure: missed days wait for you.</p>
@@ -217,7 +250,8 @@ function openCircle(id, day){
   C.unsub.push(ref.onSnapshot(s => {
     if (s.metadata && s.metadata.fromCache && !s.exists) return;
     if (!s.exists) { C.missing = true; renderCircle(); return; }
-    const v = s.data(); C.info = {name: String(v.name || 'Our circle').slice(0, 40), owner: v.owner || null};
+    const v = s.data(); C.info = {name: String(v.name || 'Our circle').slice(0, 40), owner: v.owner || null, kind: AUD[v.kind] ? v.kind : 'friends', createdAt: +v.createdAt || Date.now()};
+    if (AUD[C.info.kind].big && ls.get('tpc-big') == null) { pref.big = true; ls.set('tpc-big', '1'); applyBig(); }
     rememberCircle(id, C.info.name); C.loaded |= 1; renderCircle();
   }, fail));
   C.unsub.push(ref.collection('members').onSnapshot(s => {
@@ -278,7 +312,7 @@ function renderCircle(){
   <div class="cacts"><button class="pill" data-invite>Invite friends</button>${my ? `<button class="pill" data-settings>Settings</button>` : `<button class="pill" data-join>Join</button>`}</div>
   ${banner}
   ${daysHTML(n, mineDone, d => `#c-${C.id}-${d}`)}
-  ${verseHTML(n)}
+  ${verseHTML(n, kindOf())}
   <div class="chant">${btn}</div>
   <div class="sec"><h4>${n === t ? 'Today' : 'Pasuram ' + n} in the circle <span>${countToday} of ${C.members.length} chanted</span></h4><div class="people">${rows || '<p class="hint">No one has joined yet.</p>'}</div>${wa}</div>
   <div class="sec"><h4>Our kolam</h4><div class="kgrow">${gridKolam(anyDone, '')}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'A new loop appears each day someone in the circle chants. Finish it together by Bhogi.'}</p></div></div>
@@ -313,6 +347,7 @@ function openSettings(){
   $('ownerBits').hidden = !isOwner();
   if (isOwner()) {
     $('setCircle').value = C.info.name;
+    $('setKind').innerHTML = Object.entries(AUD).map(([k, a]) => `<option value="${k}" ${k === C.info.kind ? 'selected' : ''}>${a.label}</option>`).join('');
     $('memberList').innerHTML = C.members.filter(m => m.id !== my.id).map(m => `<div class="mrow"><span>${esc(m.name)}</span><button type="button" class="rm" data-remove="${esc(m.id)}">Remove</button></div>`).join('');
   }
   $('setDlg').showModal();
@@ -323,7 +358,10 @@ $('setForm').addEventListener('submit', async e => {
   const my = me(); if (!my) return;
   const n = $('setMe').value.trim().slice(0, 24);
   if (n && n !== my.name) await write('members', my.id, {name: n, order: my.order});
-  if (isOwner()) { const cn = $('setCircle').value.trim().slice(0, 40); if (cn && cn !== C.info.name) { try { await cref().set({name: cn, owner: C.info.owner, createdAt: Date.now()}); } catch(err) { toast("Couldn't rename the circle."); } } }
+  if (isOwner()) {
+    const cn = $('setCircle').value.trim().slice(0, 40) || C.info.name, kind = AUD[$('setKind').value] ? $('setKind').value : C.info.kind;
+    if (cn !== C.info.name || kind !== C.info.kind) { try { await cref().set({name: cn, owner: C.info.owner, createdAt: C.info.createdAt, kind}); } catch(err) { toast("Couldn't update the circle."); } }
+  }
   toast('Saved');
 });
 $('memberList').addEventListener('click', async e => {
@@ -337,6 +375,7 @@ $('switchMe').onclick = () => { ls.set(meKey(), null); $('setDlg').close(); C.as
 // ---------- actions ----------
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
+  if (b.dataset.play) return playVideo(+b.dataset.play);
   if (b.id === 'haveLink') { $('pasteForm').hidden = false; $('pasteLink').focus(); return; }
   if (b.dataset.lang) { pref.lang = b.dataset.lang; ls.set('tpc-lang', pref.lang); route(); return; }
   if (b.hasAttribute('data-big')) { pref.big = !pref.big; ls.set('tpc-big', pref.big ? '1' : '0'); applyBig(); route(); return; }
@@ -381,7 +420,8 @@ document.addEventListener('submit', async e => {
     const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Creating…';
     const id = rid(10), mid = 'm' + rid(8);
     try {
-      await db.collection('circles').doc(id).set({name, owner: mid, createdAt: Date.now()});
+      const kind = (e.target.querySelector('input[name=kind]:checked') || {}).value || 'friends';
+      await db.collection('circles').doc(id).set({name, owner: mid, createdAt: Date.now(), kind});
       await db.collection('circles').doc(id).collection('members').doc(mid).set({name: meName, order: Date.now()});
       ls.set('tpc-me-' + id, mid); rememberCircle(id, name);
       location.hash = 'c-' + id;

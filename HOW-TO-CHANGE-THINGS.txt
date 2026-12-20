@@ -17,6 +17,10 @@ THE FILES (all on GitHub)
   app.js             How everything works (the start date, buttons, wording on the screens).
                        Start date:     const START = new Date(2026, 11, 16)   (month 11 = December)
                        Special days:   const SPECIAL = {27: 'Koodaravalli', 30: 'Bhogi'}
+                       Circle types:   const AUD = { moms: ..., work: ... }  (labels and short-read names)
+  In pasurams.js each day has two "For today" thoughts:
+                       "f" = for New mothers circles,  "g" = for everyone else
+  videos.js          The "Listen along" videos. Open it on GitHub: the instructions are inside.
   firebase-config.js Connects the site to your Firebase project. Don't change.
   firestore.rules.txt  A copy of the security rules (the real ones live in Firebase).
 
