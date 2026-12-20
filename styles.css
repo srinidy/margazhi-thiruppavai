@@ -161,3 +161,14 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;line-height:1.45}
 .lk.app{background:var(--lotus-l);border:1.5px solid #f3b8ca}
 .lk .lt{margin:0;font-weight:800;font-size:15px}
 .lk .btn{min-height:46px;font-size:15px}
+.how{margin:18px 20px 0;padding:16px 18px;border-radius:20px;background:var(--paper);border:1.5px dashed var(--line)}
+.how h4{margin:0 0 4px;font:600 20px Fraunces,serif}
+.howsub{margin:0;font-size:14px;color:var(--pencil)}
+.how ol{margin:10px 0;padding-left:22px;display:grid;gap:8px;font-size:15px}
+.how ol li::marker{color:var(--lotus-d);font-weight:800}
+.howc summary{cursor:pointer;font:600 18px Fraunces,serif;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.howc summary::-webkit-details-marker{display:none}
+.howc summary::after{content:"+";font:800 22px Nunito,sans-serif;color:var(--lotus-d)}
+.howc[open] summary::after{content:"–"}
+.howc ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px;color:var(--ink)}
+.kgrow svg.mykolam{max-width:240px}

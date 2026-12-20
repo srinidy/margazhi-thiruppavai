@@ -105,6 +105,24 @@ function lotusKolam(svg){
   return `<svg class="hk" viewBox="-120 -120 240 240" aria-hidden="true">${s}</g></svg>`;
 }
 // 6 x 5 pulli kolam: one loop per day. Fully coloured = everyone chanted; partly coloured = that share of the circle; dotted = none yet
+// Personal lotus kolam: 30 petals around a ring of pulli dots, one petal for each day you chanted
+function myKolam(doneDays){
+  const P2 = (r, a) => [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)];
+  const lens = (r1, r2, a, w) => { const [x1,y1] = P2(r1, a), [x2,y2] = P2(r2, a), m = (r1 + r2) / 2, [c1x,c1y] = P2(m, a + w), [c2x,c2y] = P2(m, a - w);
+    return `M${x1} ${y1} Q${c1x} ${c1y} ${x2} ${y2} Q${c2x} ${c2y} ${x1} ${y1}`; };
+  let s = '<g class="draw" fill="none" stroke-linecap="round">';
+  for (let i = 0; i < 8; i++) s += `<path d="${lens(4, 26, i * Math.PI / 4, 0.42)}" stroke="#9a8f82" stroke-width="1.1"/>`;
+  s += '<circle r="46" stroke="#cbbfae" stroke-width="1" stroke-dasharray="1.5 3.5"/>';
+  for (let d = 1; d <= 30; d++) {
+    const a = -Math.PI / 2 + (d - 1) * Math.PI / 15, on = doneDays.has(d), col = d % 3 === 0 ? '#5e9e55' : '#e2789b', fill = d % 3 === 0 ? '#e3f0dc' : '#fbe3ea';
+    s += on ? `<path d="${lens(54, 92, a, 0.13)}" stroke="${col}" stroke-width="1.6" fill="${fill}"/>`
+            : `<path d="${lens(54, 92, a, 0.13)}" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 3"/>`;
+  }
+  s += '<circle r="2.4" fill="#4a433b"/>';
+  for (let i = 0; i < 8; i++) { const [x, y] = P2(34, i * Math.PI / 4 + Math.PI / 8); s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#4a433b"/>`; }
+  for (let d = 0; d < 30; d++) { const [x, y] = P2(50, -Math.PI / 2 + (d + 0.5) * Math.PI / 15); s += `<circle cx="${x}" cy="${y}" r="1.5" fill="#4a433b"/>`; }
+  return `<svg class="mykolam" viewBox="-100 -100 200 200" role="img" aria-label="Your kolam with ${doneDays.size} of 30 petals drawn">${s}</g></svg>`;
+}
 function gridKolam(doneDays, cls, part){
   part = part || new Map();
   const cols = 6, rows = 5, gx = 30, gy = 22, ox = 25, oy = 16;
@@ -195,7 +213,17 @@ function viewHome(){
   ${mine.length ? `<div class="mine"><h4>Your circles</h4>${mine.map(([id, c]) => `<a class="ccard" href="#c-${esc(id)}">${esc(c.name)}<span>Open →</span></a>`).join('')}</div>` : ''}
   <div class="stack"><a class="btn pink" href="#start">Start a circle</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
   <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn green" style="width:auto">Open</button></form>
-  <p class="note">Circles are private. Only people with your link can see or join.</p>
+  <div class="how">
+    <h4>What's a circle?</h4>
+    <p class="howsub">A small private group, like your family, friends or colleagues, reading one Thiruppavai pasuram a day together this Margazhi.</p>
+    <ol>
+      <li><b>Start a circle</b> and give it a name, like "Our Family Margazhi".</li>
+      <li><b>Send its link</b> to your people on WhatsApp. They tap it and type their name. That's it, no app or sign-up.</li>
+      <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus 🌸 or a gentle nudge from Kili 🦜.</li>
+      <li><b>Two kolams grow:</b> your own lotus blooms a petal each day you chant, and the circle's kolam fills a loop each day <i>everyone</i> has. Finish together by Bhogi.</li>
+    </ol>
+    <p class="howsub">🔒 Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>
+  </div>
   <a class="wa" style="display:block;text-align:center;margin:6px 20px 0" target="_blank" rel="noopener" href="${appShare()}">🌸 Share the app with friends ↗</a>
   ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
   <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
@@ -325,7 +353,15 @@ function renderCircle(){
   ${verseHTML(n, kindOf())}
   <div class="chant">${btn}</div>
   <div class="sec"><h4>${n === t ? 'Today' : 'Pasuram ' + n} in the circle <span>${countToday} of ${C.members.length} chanted</span></h4><div class="people">${rows || '<p class="hint">No one has joined yet.</p>'}</div>${wa}</div>
-  <div class="sec"><h4>Our kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'Each loop colours in as friends chant that day, and closes when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
+  <details class="sec howc"><summary>How this circle works</summary><ul>
+    <li><b>Everyone here</b> reads the same pasuram each day and taps <b>I chanted</b> when done.</li>
+    <li><b>See who's done</b> in the list above. Send a lotus 🌸 to cheer them, or <b>Send Kili</b> 🦜 to gently remind someone who hasn't yet.</li>
+    <li><b>Missed a day?</b> Tap any earlier day at the top and catch up. Nothing is lost.</li>
+    <li><b>My kolam</b> is just yours: a petal for each day you chant. <b>Our circle's kolam</b> fills a loop only when everyone has chanted that day.</li>
+    <li><b>To add people</b>, tap Invite friends and send the green circle link. To use this on another phone, open Settings.</li>
+  </ul></details>
+  ${my ? `<div class="sec"><h4>My kolam</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty petals! Your lotus is in full bloom.' : 'Just yours: a petal blooms for every morning you chant.'}</p></div></div>` : ''}
+  <div class="sec"><h4>Our circle's kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'Each loop colours in as friends chant that day, and closes when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
 }
