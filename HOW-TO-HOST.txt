@@ -1,0 +1,28 @@
+THIRUPPAVAI TRACKER - HOW TO HOST (free, about 10 minutes)
+
+PART A - Create the free shared database (Firebase)
+1. Go to https://console.firebase.google.com and sign in with any Google account.
+2. Click "Create a project" (or "Add project"). Name it e.g. thiruppavai. Turn OFF Google Analytics. Click Create.
+3. In the left menu: Build > Firestore Database > "Create database".
+   - Pick a location near you (e.g. asia-south1 Mumbai).
+   - Choose "Start in production mode". Click Create.
+4. Open the "Rules" tab. Delete everything there, paste the whole contents of firestore.rules.txt, click Publish.
+5. Click the gear icon (top-left) > Project settings. Scroll to "Your apps" and click the web icon </>.
+   - App nickname: thiruppavai. Do NOT tick Firebase Hosting. Click "Register app".
+   - You will see:  const firebaseConfig = { apiKey: "...", authDomain: "...", ... };
+6. Open firebase-config.js in Notepad (Windows) or TextEdit (Mac, Format > Make Plain Text).
+   Replace the lines between { and } with the lines Firebase showed you. Save.
+
+PART B - Put the site online (Netlify Drop)
+7. Go to https://app.netlify.com/drop
+8. Drag the whole "thiruppavai-site" folder onto the page.
+9. Sign up (free, can use Google) when asked so the site stays up permanently.
+10. Netlify gives you a link like https://something-123.netlify.app
+    Site settings > Change site name lets you make it e.g. https://thiruppavai-circle.netlify.app
+
+PART C - Share
+11. Open the link yourself, type your name (Srinidy), and tick today.
+12. Send the link to friends on WhatsApp. They open it, type their name, and start ticking. No login needed.
+
+If you change firebase-config.js later, drag the folder onto Netlify again (Deploys tab > drag and drop).
+Note: anyone who has the link can tick or add a name, so share it only with your circle.
