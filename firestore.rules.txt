@@ -26,5 +26,19 @@ service cloud.firestore {
                     && request.resource.data.name.size() <= 40;
       allow read, update, delete: if false;
     }
+    // Anonymous counters: each write can only add 1 to one of these numbers.
+    // Nobody can read them from the site. You see them in the Firebase console, under Firestore > stats.
+    match /stats/{id} {
+      allow read: if false;
+      allow create: if (id == 'total' || id.matches('d-[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+                    && request.resource.data.keys().hasOnly(['circles', 'joins', 'chants', 'visitors'])
+                    && request.resource.data.size() == 1
+                    && request.resource.data[request.resource.data.keys()[0]] == 1;
+      allow update: if request.resource.data.keys().hasOnly(['circles', 'joins', 'chants', 'visitors'])
+                    && request.resource.data.diff(resource.data).affectedKeys().size() == 1
+                    && request.resource.data[request.resource.data.diff(resource.data).affectedKeys().toList()[0]]
+                       == resource.data.get(request.resource.data.diff(resource.data).affectedKeys().toList()[0], 0) + 1;
+      allow delete: if false;
+    }
   }
 }

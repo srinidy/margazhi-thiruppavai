@@ -36,6 +36,15 @@ const clampDay = n => Math.min(30, Math.max(1, n));
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const base = () => location.href.split('#')[0];
 const circleLink = id => base() + '#c-' + id;
+
+// ---------- anonymous counters (no names, just numbers): circles, joins, chants, devices ----------
+const dayKey = (d = new Date()) => 'd-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function bump(field){
+  try {
+    const inc = shared ? firebase.firestore.FieldValue.increment(1) : {__inc: 1};
+    for (const id of ['total', dayKey()]) db.collection('stats').doc(id).set({[field]: inc}, {merge: true}).catch(() => {});
+  } catch(e) {}
+}
 const appShare = () => 'https://wa.me/?text=' + encodeURIComponent(`🦜 Thiruppavai Circles: one pasuram a day this Margazhi, with your own little group of friends. Start your own private circle (free, no app, no sign-up): ${base()}`);
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
 const kiliSvg = (w) => `<svg viewBox="0 0 160 205" style="width:${w}px" aria-hidden="true"><use href="#parrot"/></svg>`;
@@ -72,7 +81,12 @@ function localDB(){
   const doc = path => ({
     collection: sub => collection(path + '/' + sub),
     get: async () => snapDoc(path),
-    set: async v => { data[path] = JSON.parse(JSON.stringify(v)); save(); },
+    set: async (v, opt) => {
+      const nv = JSON.parse(JSON.stringify(v));
+      if (opt && opt.merge) { const cur = {...(data[path] || {})}; for (const [k, x] of Object.entries(nv)) cur[k] = x && x.__inc ? (cur[k] || 0) + x.__inc : x; data[path] = cur; }
+      else data[path] = nv;
+      save();
+    },
     update: async v => { data[path] = {...data[path], ...v}; save(); },
     delete: async () => { delete data[path]; save(); },
     onSnapshot(cb){ const f = () => cb(snapDoc(path)); subs.add(f); setTimeout(f); return () => subs.delete(f); },
@@ -89,26 +103,13 @@ function localDB(){
 }
 
 // ---------- drawings ----------
-function lotusKolam(svg){
-  const Pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
-  const lens = (r1, r2, a, w, col, sw) => { const [x1,y1] = Pt(r1,a), [x2,y2] = Pt(r2,a), m = (r1+r2)/2, [cx1,cy1] = Pt(m, a + w), [cx2,cy2] = Pt(m, a - w);
-    return `<path d="M${x1} ${y1} Q${cx1} ${cy1} ${x2} ${y2} Q${cx2} ${cy2} ${x1} ${y1}" stroke="${col}" stroke-width="${sw}"/>`; };
-  let s = '<g class="draw" fill="none" stroke-linecap="round">';
-  for (let i = 0; i < 8; i++) s += lens(6, 46, i * Math.PI / 4, .32, '#e2789b', 1.6);
-  for (let i = 0; i < 16; i++) s += lens(40, 78, i * Math.PI / 8 + Math.PI / 16, .16, i % 2 ? '#6b6258' : '#5e9e55', 1.2);
-  for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, [x,y] = Pt(96,a), [x2,y2] = Pt(96,a + Math.PI/16), [cx,cy] = Pt(112, a + Math.PI/32);
-    s += `<path d="M${x} ${y} Q${cx} ${cy} ${x2} ${y2}" stroke="#6b6258" stroke-width="1.1"/>`; }
-  s += `<circle r="86" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 4"/><circle r="2.2" fill="#4a433b"/>`;
-  for (let i = 0; i < 8; i++) { const [x,y] = Pt(28, i*Math.PI/4 + Math.PI/8); s += `<circle cx="${x}" cy="${y}" r="1.9" fill="#4a433b"/>`; }
-  for (let i = 0; i < 16; i++) { const [x,y] = Pt(62, i*Math.PI/8); s += `<circle cx="${x}" cy="${y}" r="1.7" fill="#4a433b"/>`; }
-  for (let i = 0; i < 32; i++) { const [x,y] = Pt(104, i*Math.PI/16 + Math.PI/32); s += `<circle cx="${x}" cy="${y}" r="1.5" fill="#4a433b"/>`; }
-  return `<svg class="hk" viewBox="-120 -120 240 240" aria-hidden="true">${s}</g></svg>`;
-}
-// 6 x 5 pulli kolam: one loop per day. Fully coloured = everyone chanted; partly coloured = that share of the circle; dotted = none yet
+// Top-corner decoration: a simple black sikku kolam (4 x 3 pulli, one unbroken line)
+function lotusKolam(){ return sikkuSVG(4, 3, null, 'hk sk', '#3f3830'); }
 // Personal sikku kolam: 5 x 6 pulli (30 dots, one per day) with a single unbroken line woven around them.
 // The line is traced like light between mirrors; the strokes around each dot are inked on the days you chant.
-function myKolam(doneDays){
-  const m = 5, n = 6, W = 2 * m, H = 2 * n, K = 1.7, BU = 0.28, S = 15;
+const myKolam = doneDays => sikkuSVG(5, 6, doneDays, 'mykolam');
+function sikkuSVG(m, n, doneDays, cls, ink){
+  const W = 2 * m, H = 2 * n, K = 1.7, BU = 0.28, S = 15;
   const dotOf = (p, d) => { const a = [p[0] + d[0], p[1]]; return (a[0] % 2 && a[1] % 2) ? a : [p[0], p[1] + d[1]]; };
   const segs = []; let p = [1, 0], d = [1, 1], g = 0;
   do {
@@ -133,28 +134,40 @@ function myKolam(doneDays){
   });
   let s = '<g class="draw" fill="none" stroke-linecap="round" stroke-linejoin="round">';
   for (const [k, arr] of Object.entries(pieces)) {
-    const on = doneDays.has(+k), col = k % 3 === 0 ? '#5e9e55' : '#e2789b';
+    const on = ink || doneDays.has(+k), col = ink || (k % 3 === 0 ? '#5e9e55' : '#e2789b');
     s += `<path d="${arr.join(' ')}" stroke="${on ? col : '#cbbfae'}" stroke-width="${on ? 2 : 1.1}"${on ? '' : ' stroke-dasharray="2.5 3"'}/>`;
   }
   for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) {
-    const q = [2 * i + 1, 2 * j + 1], on = doneDays.has(day(q)), [x, y] = T(q).split(' ');
-    s += `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 2}" fill="${on ? (day(q) % 3 === 0 ? '#467f3f' : '#c4527a') : '#5a5148'}"/>`;
+    const q = [2 * i + 1, 2 * j + 1], on = !ink && doneDays.has(day(q)), [x, y] = T(q).split(' ');
+    s += `<circle cx="${x}" cy="${y}" r="${on ? 2.6 : 2.2}" fill="${ink || (on ? (day(q) % 3 === 0 ? '#467f3f' : '#c4527a') : '#5a5148')}"/>`;
   }
-  return `<svg class="mykolam" viewBox="-102 -114 204 228" role="img" aria-label="Your sikku kolam with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
+  const vw = W * S / 2 + 27, vh = H * S / 2 + 27;
+  return ink ? `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" aria-hidden="true">${s}</g></svg>`
+    : `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" role="img" aria-label="Your sikku kolam with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
 }
+// Circle kolam: lotus mandala. A small lotus at the centre, then 10 big petals (days 1-10) and 20 small petals (days 11-30).
+// A petal opens fully when everyone in the circle has chanted that day; until then its outline is drawn in part.
 function gridKolam(doneDays, cls, part){
   part = part || new Map();
-  const cols = 6, rows = 5, gx = 30, gy = 22, ox = 25, oy = 16;
-  let s = '<g class="draw" fill="none" stroke-linecap="round">';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const day = r * cols + c + 1, x = ox + c * gx, y = oy + r * gy, w = gx / 2, h = gy / 2, k = 0.78;
-    const d = `M${x} ${y-h} Q${x+w*k} ${y-h*k} ${x+w} ${y} Q${x+w*k} ${y+h*k} ${x} ${y+h} Q${x-w*k} ${y+h*k} ${x-w} ${y} Q${x-w*k} ${y-h*k} ${x} ${y-h}`;
-    const on = doneDays.has(day), f = on ? 0 : (part.get(day) || 0), col = (r + c) % 3 === 0 ? '#5e9e55' : '#e2789b';
-    s += on ? `<path d="${d}" stroke="${col}" stroke-width="1.8"/>`
-      : `<path d="${d}" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 3"/>` + (f ? `<path d="${d}" pathLength="100" stroke="${col}" stroke-width="1.8" stroke-dasharray="${(f * 100).toFixed(1)} 100"/>` : '');
-    s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#5a5148"/>`;
-  }
-  return `<svg class="${cls}" viewBox="0 0 200 120" role="img" aria-label="Kolam with ${doneDays.size} of 30 loops drawn">${s}</g></svg>`;
+  const P2 = (r, a) => [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)];
+  const lens = (r1, r2, a, w) => { const [x1,y1] = P2(r1, a), [x2,y2] = P2(r2, a), m = (r1 + r2) / 2, [ax,ay] = P2(m, a + w), [bx,by] = P2(m, a - w);
+    return `M${x1} ${y1} Q${ax} ${ay} ${x2} ${y2} Q${bx} ${by} ${x1} ${y1}`; };
+  const off = 'stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 2.6"';
+  let s = '<g class="draw" fill="none" stroke-linecap="round" stroke-linejoin="round">', dots = '', day = 0;
+  for (let i = 0; i < 8; i++) s += `<path d="${lens(3, 20, i * Math.PI / 4, .42)}" stroke="#9a8f82" stroke-width="1.1"/>`;
+  s += '<circle r="26" stroke="#cbbfae" stroke-width="1" stroke-dasharray="1.5 3"/>';
+  const petal = (r1, r2, a, w, inner, dotR) => {
+    day++;
+    const on = doneDays.has(day), f = on ? 1 : (part.get(day) || 0), g = day % 3 === 0, col = g ? '#5e9e55' : '#e2789b', d = lens(r1, r2, a, w);
+    s += on ? `<path d="${d}" stroke="${col}" stroke-width="1.6" fill="${g ? '#e3f0dc' : '#fbe3ea'}"/>` + (inner ? `<path d="${lens(r1 + 6, r2 - 6, a, w * .45)}" stroke="${col}" stroke-width="1"/>` : '')
+      : `<path d="${d}" ${off}/>` + (f ? `<path d="${d}" pathLength="100" stroke="${col}" stroke-width="1.6" stroke-dasharray="${(f * 100).toFixed(1)} 100"/>` : '');
+    const [x, y] = P2(dotR, a);
+    dots += `<circle cx="${x}" cy="${y}" r="${on ? 2.2 : 1.7}" fill="${on ? (g ? '#467f3f' : '#c4527a') : '#5a5148'}"/>`;
+  };
+  for (let i = 0; i < 10; i++) petal(30, 62, -Math.PI / 2 + i * Math.PI / 5, .3, true, 46);
+  for (let i = 0; i < 20; i++) petal(58, 90, -Math.PI / 2 + (i + .5) * Math.PI / 10, .13, false, 96);
+  for (let i = 0; i < 40; i++) { const [x, y] = P2(104, i * Math.PI / 20); s += `<circle cx="${x}" cy="${y}" r=".9" fill="#b9ad9c"/>`; }
+  return `<svg class="${cls}" viewBox="-110 -110 220 220" role="img" aria-label="Circle lotus kolam with ${doneDays.size} of 30 petals open">${s}${dots}<circle r="2.4" fill="#4a433b"/></g></svg>`;
 }
 
 // ---------- greeting ----------
@@ -239,7 +252,7 @@ function viewHome(){
       <li><b>Start a circle</b> and give it a name, like "Our Family Margazhi".</li>
       <li><b>Send its link</b> to your people on WhatsApp. They tap it and type their name. That's it, no app or sign-up.</li>
       <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus 🌸 or a gentle nudge from Kili 🦜.</li>
-      <li><b>Two kolams grow:</b> your own sikku kolam is inked in, dot by dot, each day you chant, and the circle's kolam fills a loop each day <i>everyone</i> has. Finish together by Bhogi.</li>
+      <li><b>Two kolams grow:</b> your own sikku kolam is inked in, dot by dot, each day you chant, and the circle's lotus kolam opens a petal each day <i>everyone</i> has. Finish together by Bhogi.</li>
     </ol>
     <p class="howsub">🔒 Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>
   </div>
@@ -376,11 +389,11 @@ function renderCircle(){
     <li><b>Everyone here</b> reads the same pasuram each day and taps <b>I chanted</b> when done.</li>
     <li><b>See who's done</b> in the list above. Send a lotus 🌸 to cheer them, or <b>Send Kili</b> 🦜 to gently remind someone who hasn't yet.</li>
     <li><b>Missed a day?</b> Tap any earlier day at the top and catch up. Nothing is lost.</li>
-    <li><b>My kolam</b> is just yours: a sikku kolam whose loops are inked in, dot by dot, each day you chant. <b>Our circle's kolam</b> fills a loop only when everyone has chanted that day.</li>
+    <li><b>My kolam</b> is just yours: a sikku kolam whose loops are inked in, dot by dot, each day you chant. <b>Our circle's kolam</b> is a lotus: a petal opens fully only when everyone has chanted that day.</li>
     <li><b>To add people</b>, tap Invite friends and send the green circle link. To use this on another phone, open Settings.</li>
   </ul></details>
   ${my ? `<div class="sec"><h4>My kolam</h4><div class="kgrow">${myKolam(mineDone)}<p><b>${mineDone.size} of 30</b>${mineDone.size === 30 ? 'All thirty dots woven! Your kolam is complete.' : 'Just yours: a sikku kolam, one line woven around 30 dots. Each morning you chant, the loops around that day\'s dot are inked in.'}</p></div></div>` : ''}
-  <div class="sec"><h4>Our circle's kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'Each loop colours in as friends chant that day, and closes when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
+  <div class="sec"><h4>Our circle's kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'A petal for each day: it starts to open as friends chant, and fully opens when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
 }
@@ -404,7 +417,7 @@ $('joinForm').addEventListener('submit', async e => {
   const same = C.members.find(m => m.name.trim().toLowerCase() === name.toLowerCase());
   if (same) { ls.set(meKey(), same.id); toast(`Welcome back, ${same.name}!`); renderCircle(); return; }
   const id = 'm' + rid(8); ls.set(meKey(), id);
-  await write('members', id, {name, order: Date.now()});
+  await write('members', id, {name, order: Date.now()}); bump('joins');
   toast(`Welcome, ${name}! Kili is happy you're here.`);
 });
 function openInvite(){
@@ -463,7 +476,7 @@ document.addEventListener('click', async e => {
   if (b.hasAttribute('data-chant') && my) {
     const id = my.id + '-' + C.day;
     if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); }
-    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new loop on your kolam.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others to finish the loop.'][C.day % 3]); await write('checks', id, C.checks[id]); }
+    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); bump('chants'); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new petal opens on your circle lotus.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others so the petal can open.'][C.day % 3]); await write('checks', id, C.checks[id]); }
     return;
   }
   if (b.dataset.kili && my) {
@@ -497,8 +510,8 @@ document.addEventListener('submit', async e => {
     const id = rid(10), mid = 'm' + rid(8);
     try {
       const kind = (e.target.querySelector('input[name=kind]:checked') || {}).value || 'friends';
-      await db.collection('circles').doc(id).set({name, owner: mid, createdAt: Date.now(), kind});
-      await db.collection('circles').doc(id).collection('members').doc(mid).set({name: meName, order: Date.now()});
+      await db.collection('circles').doc(id).set({name, owner: mid, createdAt: Date.now(), kind}); bump('circles');
+      await db.collection('circles').doc(id).collection('members').doc(mid).set({name: meName, order: Date.now()}); bump('joins');
       ls.set('tpc-me-' + id, mid); rememberCircle(id, name);
       location.hash = 'c-' + id;
       setTimeout(() => { if (C.info) openInvite(); }, 900);
@@ -517,6 +530,15 @@ function route(){
   viewHome();
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); centerDay(); });
+{ // count this device once ever and once per day
+  const today = dayKey();
+  if (ls.get('tpc-seen-day') !== today) {
+    ls.set('tpc-seen-day', today);
+    const inc = shared ? firebase.firestore.FieldValue.increment(1) : {__inc: 1};
+    try { db.collection('stats').doc(today).set({visitors: inc}, {merge: true}).catch(() => {}); } catch(e) {}
+    if (!ls.get('tpc-seen')) { ls.set('tpc-seen', '1'); try { db.collection('stats').doc('total').set({visitors: inc}, {merge: true}).catch(() => {}); } catch(e) {} }
+  }
+}
 route(); centerDay();
 if (!shared) console.info('Thiruppavai Circles: no Firebase config, saving on this device only.');
 // ---------- footer: feedback and coffee ----------
