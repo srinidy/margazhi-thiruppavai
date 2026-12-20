@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- When you upload new files, raise ?v=13 below to ?v=14 and update the "Version" line, so phones load the new files. -->
+<!-- When you upload new files, raise ?v=14 below to ?v=14 and update the "Version" line, so phones load the new files. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdebef">
 <title>Thiruppavai Circles</title>
@@ -11,7 +11,7 @@
 <meta property="og:description" content="Thirty Margazhi mornings with Andal, together with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@400;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -21,6 +21,23 @@
 <g class="draw" stroke="#4a433b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M6 142c40-6 92-10 150-22" fill="none" stroke-width="2.2"/>
 <path d="M120 128c10-12 24-14 34-10-6 10-18 14-34 10z" fill="#e3f0dc"/><path d="M122 127c10-4 20-6 30-8" fill="none"/>
+<path d="M76 132c8 22 18 44 34 70l-8 2c-12-22-24-46-32-70z" fill="#7cb86c"/>
+<path d="M70 133c4 24 8 46 18 70l-7 1c-8-22-14-46-17-70z" fill="#a6d496"/>
+<path d="M60 64c-10 8-14 26-12 44 2 16 10 28 22 30 12 1 22-8 26-22 4-16 0-36-10-48-8-8-18-10-26-4z" fill="#a6d496"/>
+<path d="M76 70c12 8 18 26 14 46-2 10-8 18-14 20 2-22 2-44 0-66z" fill="#5e9e55"/>
+<path d="M80 84c4 8 6 18 5 28M76 92c2 8 3 18 2 28M84 100c2 6 2 12 0 18" fill="none" stroke-width="1.1"/>
+<circle cx="64" cy="48" r="17" fill="#b5dca6"/>
+<path d="M50 60c6 6 18 8 28 2" fill="none" stroke="#d4546f" stroke-width="2.4"/>
+<path d="M52 63c6 4 16 5 24 1" fill="none" stroke="#3f3830" stroke-width="1"/>
+<path d="M48 44c-8-2-15 4-15 12 0 6 3 10 6 12 0-5 3-8 8-8" fill="#d4546f"/>
+<path d="M47 60c-3 2-3 6-1 7 3 0 5-2 6-5" fill="#a83a57"/>
+<circle cx="61" cy="44" r="4.2" fill="#fffaf0"/><circle cx="61.5" cy="44" r="2.4" fill="#2f2924" stroke="none"/><circle cx="62.4" cy="43.1" r=".8" fill="#fff" stroke="none"/>
+<path d="M70 34c4 2 7 6 8 10" fill="none" stroke-width="1"/>
+<path d="M64 136c-2 4-1 7 2 8M70 137c-1 4 0 7 3 8M66 138c1 3 3 5 5 5" fill="none" stroke-width="1.3"/>
+</g>
+</symbol>
+<symbol id="parrot-perch" viewBox="0 0 160 205">
+<g class="draw" stroke="#4a433b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M76 132c8 22 18 44 34 70l-8 2c-12-22-24-46-32-70z" fill="#7cb86c"/>
 <path d="M70 133c4 24 8 46 18 70l-7 1c-8-22-14-46-17-70z" fill="#a6d496"/>
 <path d="M60 64c-10 8-14 26-12 44 2 16 10 28 22 30 12 1 22-8 26-22 4-16 0-36-10-48-8-8-18-10-26-4z" fill="#a6d496"/>
@@ -55,11 +72,11 @@
 
 <dialog id="inviteDlg"><div style="display:grid;gap:12px">
 <h3>Share</h3>
-<div class="lk circle"><p class="lt">🔒 Your circle's link · <b id="inviteName"></b></p>
+<div class="lk circle"><p class="lt">Your circle's link · <b id="inviteName"></b></p>
 <p class="hint" style="margin:0">For people you want <b>in this circle</b>. They join you and tick off days together. Anyone with it can join, so share it only with your circle.</p>
 <div class="linkbox"><code id="inviteLink"></code><button type="button" id="copyInvite">Copy</button></div>
 <a class="btn green" id="waInvite" target="_blank" rel="noopener">Invite to this circle on WhatsApp</a></div>
-<div class="lk app"><p class="lt">🌸 The app's link · Thiruppavai Circles</p>
+<div class="lk app"><p class="lt">The app's link · Thiruppavai Circles</p>
 <p class="hint" style="margin:0">For anyone else, to <b>start their own circle</b>. They won't see yours.</p>
 <a class="btn ghost" id="waApp" target="_blank" rel="noopener">Share the app on WhatsApp</a></div>
 <button class="btn ghost" type="button" id="closeInvite">Done</button>
@@ -76,15 +93,15 @@
 <select class="t" id="setKind"></select>
 <div id="memberList" style="margin-top:10px"></div>
 </div>
-<a class="btn ghost" id="otherPhone" target="_blank" rel="noopener">📱 Use on another phone</a>
+<a class="btn ghost" id="otherPhone" target="_blank" rel="noopener">Use on another phone</a>
 <div class="row"><button class="btn ghost" type="button" id="closeSet">Close</button><button class="btn pink" value="save">Save</button></div>
 <button type="button" class="link" id="switchMe">Not you? Switch person on this phone</button>
 </form></dialog>
 
 <footer class="foot">
-<div class="footbtns"><button type="button" class="pill" id="fbOpen">💬 Send feedback</button><a class="pill coffee" id="coffee" target="_blank" rel="noopener" hidden>☕ Buy me a coffee</a></div>
+<div class="footbtns"><button type="button" class="pill" id="fbOpen">Send feedback</button><a class="pill coffee" id="coffee" target="_blank" rel="noopener" hidden>Buy me a coffee</a></div>
 <p id="madeBy"></p>
-<p class="ver">Version 13 · 21 Dec 2026</p>
+<p class="ver">Version 14 · 21 Dec 2026</p>
 </footer>
 
 <dialog id="fbDlg"><form id="fbForm">
@@ -97,11 +114,11 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=13"></script>
-<script src="creator.js?v=13"></script>
-<script src="pasurams.js?v=13"></script>
-<script src="pasurams-ta.js?v=13"></script>
-<script src="videos.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="firebase-config.js?v=14"></script>
+<script src="creator.js?v=14"></script>
+<script src="pasurams.js?v=14"></script>
+<script src="pasurams-ta.js?v=14"></script>
+<script src="videos.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

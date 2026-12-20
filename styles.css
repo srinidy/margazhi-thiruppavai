@@ -16,8 +16,10 @@ a{color:var(--lotus-d)}
 h1,h2,h3,h4{font-family:Fraunces,serif;font-weight:600;margin:0;line-height:1.1}
 .brand{font-size:30px;padding-right:110px}
 .brand small,.sub{display:block;font:400 15px/1.45 Nunito,sans-serif;color:var(--pencil);margin-top:6px}
-.bird{position:absolute;right:14px;top:100px;width:74px}
-.home .top{padding-bottom:36px}
+.perch{position:relative;margin-top:74px}
+.perch .card{position:relative;z-index:1;margin-top:0}
+.bird{position:absolute;right:30px;top:-77px;width:84px;z-index:0}
+.home .top{padding-bottom:0}
 .card{margin:14px 20px 0;padding:16px;border-radius:20px;background:var(--cream);border:1.5px dashed var(--line)}
 .card h3{font:700 15px Nunito,sans-serif;color:var(--lotus-d);margin:0 0 6px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;border:0;font:800 17px Nunito,sans-serif;text-decoration:none;padding:0 18px;cursor:pointer;transition:background .15s,box-shadow .15s,transform .05s}
@@ -39,7 +41,7 @@ h1,h2,h3,h4{font-family:Fraunces,serif;font-weight:600;margin:0;line-height:1.1}
 /* Text link: small extras */
 .link{background:none;border:0;color:var(--lotus-d);font-weight:700;padding:8px 0;min-height:44px;text-decoration:none;cursor:pointer}
 .link:hover{text-decoration:underline}
-.kolam-full{display:block;width:70%;max-width:300px;margin:18px auto 0}
+.kolam-full{display:block;width:56%;max-width:220px;margin:22px auto 0;opacity:.55}
 .mine{margin:20px 20px 0}
 .mine h4{font-size:17px;margin-bottom:8px}
 .ccard{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);margin-bottom:8px;min-height:52px;font-weight:700}
@@ -100,10 +102,10 @@ input.t,select.t,textarea.t{font-size:16px;min-height:50px;border-radius:16px;bo
 .deep .c{border-radius:18px;padding:12px 14px;font-size:calc(15px*var(--fs));line-height:1.6}
 .deep h5{margin:0 0 4px;font:600 15px Fraunces,serif}
 .m1{background:var(--lotus-l);color:#5e3443}.m1 h5{color:var(--lotus-d)}
-.m2{background:#fff;border:1.5px dashed var(--line)}
+.m2{background:#fff;border:1.5px solid var(--line)}
 .m2 i{font-family:"Noto Serif Tamil",serif;font-style:normal;color:var(--lotus-d)}
-.m3{background:var(--parrot-l);color:#2f4a2b}.m3 h5{color:var(--parrot-d)}
-.m3 p{margin:0;font:400 calc(18px*var(--fs))/1.45 Kalam,cursive}
+.m3{background:#fff;border:1.5px solid var(--line)}.m3 h5{color:var(--parrot-d)}
+.m3 p{margin:0;font:400 calc(17px*var(--fs))/1.5 Kalam,cursive;color:var(--ink)}
 .chant{margin:16px 20px 0}
 .sec{margin:16px 20px 0;border-top:1.5px dashed var(--line);padding-top:14px}
 .sec h4{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
@@ -185,3 +187,17 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;font-size:16px;line-hei
 .howc ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px;color:var(--ink)}
 .kgrow svg.mykolam{max-width:240px}
 .hk.sk{right:14px;top:10px;width:92px;opacity:.7}
+
+/* v14 calmer: small corner kolam on inner pages, inline pencil icons */
+.hk.sk.sm{width:46px;top:12px;right:16px;opacity:.6}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+.howfold summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.howfold summary::-webkit-details-marker{display:none}
+.howfold summary::after{content:"+";font:700 22px Nunito,sans-serif;color:var(--lotus-d)}
+.howfold[open] summary::after{content:"−"}
+.howfold summary h4{margin:0}
+.howfold[open] summary{margin-bottom:8px}
+.together{margin:26px 20px 0;text-align:center}
+.together h4{margin:0 0 4px;font:600 20px Fraunces,serif}
+.together p{margin:0;color:var(--soft);font-size:15px;line-height:1.5}
+.card .btn{width:100%}

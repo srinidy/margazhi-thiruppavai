@@ -104,7 +104,7 @@ function localDB(){
 
 // ---------- drawings ----------
 // Top-corner decoration: a simple black sikku kolam (4 x 3 pulli, one unbroken line)
-function lotusKolam(){ return sikkuSVG(4, 3, null, 'hk sk', '#3f3830'); }
+function lotusKolam(sm){ return sikkuSVG(4, 3, null, sm ? 'hk sk sm' : 'hk sk', '#3f3830'); }
 // Personal sikku kolam: 5 x 6 pulli (30 dots, one per day) with a single unbroken line woven around them.
 // The line is traced like light between mirrors; the strokes around each dot are inked on the days you chant.
 const myKolam = doneDays => sikkuSVG(5, 6, doneDays, 'mykolam');
@@ -236,27 +236,28 @@ function viewHome(){
   stopCircle();
   const t = clampDay(todayN()), p = P[t - 1], mine = Object.entries(myCircles()).sort((a, b) => b[1].at - a[1].at);
   app.className = 'page home';
-  app.innerHTML = `${lotusKolam()}
-  <div class="top"><p class="dawn">${greeting()}</p><h1 class="brand">Thiruppavai Circles<small>Thirty Margazhi mornings with Andal, together with friends.</small></h1>
-  <svg class="bird" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot"/></svg></div>
-  <a class="card" href="#day-${t}" style="display:block;text-decoration:none;color:inherit"><h3>${todayN() === t ? 'Today' : 'Pasuram'} · Pasuram ${t}</h3>
+  const back = mine.length > 0;
+  const today = `<div class="perch"><svg class="bird" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot-perch"/></svg><a class="card" href="#day-${t}" style="display:block;text-decoration:none;color:inherit"><h3>${todayN() === t ? 'Today' : 'Pasuram'} · Pasuram ${t}</h3>
     <p class="ta" lang="ta">${esc(p.ta[0])}</p><p class="en">${esc(p.en[0])}</p><p class="ta" lang="ta">${esc(p.ta[1])}</p><p class="en">${esc(p.en[1])}</p>
-    <p style="margin:8px 0 0;font-weight:800;color:var(--lotus-d)">Read today's pasuram →</p></a>
-  ${mine.length ? `<div class="mine"><h4>Your circles</h4>${mine.map(([id, c]) => `<a class="ccard" href="#c-${esc(id)}">${esc(c.name)}<span>Open →</span></a>`).join('')}</div>` : ''}
-  <div class="stack"><a class="btn pink" href="#start">Start a circle</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
-  <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn pink" style="width:auto">Open</button></form>
-  <div class="how">
-    <h4>What's a circle?</h4>
-    <p class="howsub">A small private group, like your family, friends or colleagues, reading one Thiruppavai pasuram a day together this Margazhi.</p>
+    <span class="btn pink" style="margin-top:12px">Read today's pasuram</span></a></div>`;
+  const yours = back ? `<div class="mine"><h4>Your circles</h4>${mine.map(([id, c]) => `<a class="ccard" href="#c-${esc(id)}">${esc(c.name)}<span>Open →</span></a>`).join('')}</div>` : '';
+  const steps = `<p class="howsub">A small private group, like your family, friends or colleagues, reading one Thiruppavai pasuram a day together this Margazhi.</p>
     <ol>
       <li><b>Start a circle</b> and give it a name, like "Our Family Margazhi".</li>
       <li><b>Send its link</b> to your people on WhatsApp. They tap it and type their name. That's it, no app or sign-up.</li>
-      <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus 🌸 or a gentle nudge from Kili 🦜.</li>
+      <li><b>Each morning</b>, read the day's pasuram and tap <b>I chanted</b>. See who's done, send a lotus <svg class="ico" aria-hidden="true"><use href="#lotus"/></svg> or a gentle nudge from Kili <svg class="ico" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot"/></svg>.</li>
       <li><b>Two kolams grow:</b> your own <b>Margazhi thread</b> is woven in, dot by dot, each day you chant, and the circle's lotus kolam opens a petal each day <i>everyone</i> has. Finish together by Bhogi.</li>
     </ol>
-    <p class="howsub">🔒 Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>
-  </div>
-  <a class="wa" style="display:block;text-align:center;margin:6px 20px 0" target="_blank" rel="noopener" href="${appShare()}">🌸 Share the app with friends ↗</a>
+    <p class="howsub">Only people with your circle's link can see it. Already invited? Just open the link your friend sent.</p>`;
+  const how = `<details class="how howfold"><summary><h4>How circles work</h4></summary>${steps}</details>`;
+  const actions = `<div class="together"><h4>Read together</h4><p>${back ? 'Start one for another group of family or friends.' : 'Make a small private circle with family or friends and chant each day together.'}</p></div>
+  <div class="stack" style="margin-top:10px"><a class="btn ghost" href="#start">${back ? 'Start another circle' : 'Start a circle'}</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
+  <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn pink" style="width:auto">Open</button></form>`;
+  app.innerHTML = `${lotusKolam()}
+  <div class="top"><p class="dawn">${greeting()}</p><h1 class="brand">Thiruppavai Circles<small>Thirty Margazhi mornings with Andal, together with friends.</small></h1>
+</div>
+  ${yours}${today}${actions}${how}
+  <a class="wa" style="display:block;text-align:center;margin:14px 20px 0" target="_blank" rel="noopener" href="${appShare()}">Share the app with friends ↗</a>
   ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
   <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
 }
@@ -264,7 +265,7 @@ function viewHome(){
 function viewStart(){
   stopCircle();
   app.className = 'page';
-  app.innerHTML = `${lotusKolam()}
+  app.innerHTML = `${lotusKolam(1)}
   <a class="back" href="#">‹ Home</a>
   <div class="top" style="padding-top:6px"><h1 class="brand">Start a circle<small>Takes ten seconds. No sign-up.</small></h1></div>
   <form class="form" id="startForm">
@@ -282,7 +283,7 @@ function viewStart(){
 function viewSolo(n){
   stopCircle();
   app.className = 'page';
-  app.innerHTML = `${lotusKolam()}
+  app.innerHTML = `${lotusKolam(1)}
   <a class="back" href="#">‹ Home</a>
   ${daysHTML(n, new Set(), d => '#day-' + d)}
   ${verseHTML(n)}
@@ -312,7 +313,7 @@ function openCircle(id, day){
   app.className = 'page';
   app.innerHTML = `${lotusKolam()}<p class="loading">Opening your circle…</p>`;
   const ref = db.collection('circles').doc(id);
-  const fail = () => { app.innerHTML = `${lotusKolam()}<a class="back" href="#">‹ Home</a><p class="loading">Can't reach the circle right now. Check your connection and reload.</p>`; };
+  const fail = () => { app.innerHTML = `${lotusKolam(1)}<a class="back" href="#">‹ Home</a><p class="loading">Can't reach the circle right now. Check your connection and reload.</p>`; };
   const timer = setTimeout(() => { if (C.loaded < 2) toast('Still connecting…'); }, 8000);
   C.unsub.push(() => clearTimeout(timer));
   C.unsub.push(ref.onSnapshot(s => {
@@ -339,7 +340,7 @@ async function write(sub, id, data){
 
 function renderCircle(){
   if (!C.id) return;
-  if (C.missing) { app.innerHTML = `${lotusKolam()}<a class="back" href="#">‹ Home</a><div class="top"><h1 class="brand">Circle not found<small>This link may be incomplete. Ask your friend to send it again, or start your own circle.</small></h1></div><div class="stack"><a class="btn pink" href="#start">Start a circle</a></div>`; return; }
+  if (C.missing) { app.innerHTML = `${lotusKolam(1)}<a class="back" href="#">‹ Home</a><div class="top"><h1 class="brand">Circle not found<small>This link may be incomplete. Ask your friend to send it again, or start your own circle.</small></h1></div><div class="stack"><a class="btn pink" href="#start">Start a circle</a></div>`; return; }
   if (C.loaded < 3) return;
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('dialog')) { /* keep dialogs untouched */ }
   const n = C.day, t = todayN(), future = n > t, my = me();
@@ -376,9 +377,9 @@ function renderCircle(){
   const wa = pending.length ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Kili says: pasuram ${n} is waiting for you, ${pending.map(m => m.name).join(' & ')}! ${circleLink(C.id)}-${n}`)}">Also nudge on WhatsApp ↗</a>` : '';
   const kolDone = allDone.size, kolPart = someDone.size;
   app.className = 'page';
-  app.innerHTML = `${lotusKolam()}
+  app.innerHTML = `${lotusKolam(1)}
   <a class="back" href="#">‹ Home</a>
-  <div class="circlebar" style="padding-top:4px"><h2>${esc(C.info.name)}</h2><small>🔒 Private circle · ${C.members.length} ${C.members.length === 1 ? 'friend' : 'friends'} · ${t < 1 ? 'starts ' + fmt(START) : t > 30 ? 'Margazhi complete' : 'Day ' + t + ' of 30'}</small></div>
+  <div class="circlebar" style="padding-top:4px"><h2>${esc(C.info.name)}</h2><small>Private circle · ${C.members.length} ${C.members.length === 1 ? 'friend' : 'friends'} · ${t < 1 ? 'starts ' + fmt(START) : t > 30 ? 'Margazhi complete' : 'Day ' + t + ' of 30'}</small></div>
   <div class="cacts"><button class="pill" data-invite>Invite friends</button>${my ? `<button class="pill" data-settings>Settings</button>` : `<button class="pill" data-join>Join</button>`}</div>
   ${banner}
   ${daysHTML(n, mineDone, d => `#c-${C.id}-${d}`)}
@@ -387,7 +388,7 @@ function renderCircle(){
   <div class="sec"><h4>${n === t ? 'Today' : 'Pasuram ' + n} in the circle <span>${countToday} of ${C.members.length} chanted</span></h4><div class="people">${rows || '<p class="hint">No one has joined yet.</p>'}</div>${wa}</div>
   <details class="sec howc"><summary>How this circle works</summary><ul>
     <li><b>Everyone here</b> reads the same pasuram each day and taps <b>I chanted</b> when done.</li>
-    <li><b>See who's done</b> in the list above. Send a lotus 🌸 to cheer them, or <b>Send Kili</b> 🦜 to gently remind someone who hasn't yet.</li>
+    <li><b>See who's done</b> in the list above. Send a lotus <svg class="ico" aria-hidden="true"><use href="#lotus"/></svg> to cheer them, or <b>Send Kili</b> <svg class="ico" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot"/></svg> to gently remind someone who hasn't yet.</li>
     <li><b>Missed a day?</b> Tap any earlier day at the top and catch up. Nothing is lost.</li>
     <li><b>My Margazhi thread</b> is just yours: one unbroken line, woven in dot by dot, each day you chant. <b>Our circle's kolam</b> is a lotus: a petal opens fully only when everyone has chanted that day.</li>
     <li><b>To add people</b>, tap Invite friends and send the green circle link. To use this on another phone, open Settings.</li>
@@ -476,7 +477,7 @@ document.addEventListener('click', async e => {
   if (b.hasAttribute('data-chant') && my) {
     const id = my.id + '-' + C.day;
     if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); }
-    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); bump('chants'); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new petal opens on your circle lotus.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others so the petal can open.'][C.day % 3]); await write('checks', id, C.checks[id]); }
+    else { const rec = {who: my.id, day: C.day, at: Date.now()}; C.checks[id] = rec; renderCircle(); bump('chants'); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new petal opens on your circle lotus.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others so the petal can open.'][C.day % 3]); await write('checks', id, rec); }
     return;
   }
   if (b.dataset.kili && my) {
@@ -529,7 +530,7 @@ function route(){
   if ((m = /^c-([a-z0-9]{6,16})(?:-(\d+))?$/.exec(h))) return openCircle(m[1], m[2] ? clampDay(+m[2]) : clampDay(todayN()));
   viewHome();
 }
-addEventListener('hashchange', () => { route(); scrollTo(0, 0); centerDay(); });
+addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); route(); scrollTo(0, 0); centerDay(); });
 { // count this device once ever and once per day
   const today = dayKey();
   if (ls.get('tpc-seen-day') !== today) {
