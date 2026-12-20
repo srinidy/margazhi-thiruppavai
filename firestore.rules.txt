@@ -15,5 +15,16 @@ service cloud.firestore {
                      && (request.resource == null || request.resource.data.size() < 8);
       }
     }
+    // Feedback: anyone can send a note; nobody can read it from the site.
+    // You read it in the Firebase console, under Firestore > feedback.
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['text', 'name', 'at'])
+                    && request.resource.data.text is string
+                    && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 1000
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 40;
+      allow read, update, delete: if false;
+    }
   }
 }

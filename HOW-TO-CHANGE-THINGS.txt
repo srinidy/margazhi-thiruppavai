@@ -60,3 +60,10 @@ GOOD TO KNOW
   - Anyone with a circle's link can join it. Share links only with friends.
   - Each phone remembers who you are. On a new phone, type the same name to get your ticks back.
   - Circle owners (whoever started it) can rename the circle and remove people in Settings.
+
+FEEDBACK AND COFFEE (Version 6)
+- creator.js: put your UPI ID (or a buymeacoffee / ko-fi link) and, if you like, your name.
+  Leave a value as "" to hide it.
+- Feedback people send is saved in Firebase. To read it: Firebase console > Firestore Database >
+  the "feedback" collection. Nobody else can read it.
+- The feedback only saves once the new firestore.rules.txt is published (Firestore > Rules > paste > Publish).

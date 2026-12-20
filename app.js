@@ -102,15 +102,18 @@ function lotusKolam(svg){
   for (let i = 0; i < 32; i++) { const [x,y] = Pt(104, i*Math.PI/16 + Math.PI/32); s += `<circle cx="${x}" cy="${y}" r="1.5" fill="#4a433b"/>`; }
   return `<svg class="hk" viewBox="-120 -120 240 240" aria-hidden="true">${s}</g></svg>`;
 }
-// 6 x 5 pulli kolam: one loop per day; filled loops are the days someone chanted
-function gridKolam(doneDays, cls){
+// 6 x 5 pulli kolam: one loop per day. Fully coloured = everyone chanted; partly coloured = that share of the circle; dotted = none yet
+function gridKolam(doneDays, cls, part){
+  part = part || new Map();
   const cols = 6, rows = 5, gx = 30, gy = 22, ox = 25, oy = 16;
   let s = '<g class="draw" fill="none" stroke-linecap="round">';
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const day = r * cols + c + 1, x = ox + c * gx, y = oy + r * gy, w = gx / 2, h = gy / 2, k = 0.78;
     const d = `M${x} ${y-h} Q${x+w*k} ${y-h*k} ${x+w} ${y} Q${x+w*k} ${y+h*k} ${x} ${y+h} Q${x-w*k} ${y+h*k} ${x-w} ${y} Q${x-w*k} ${y-h*k} ${x} ${y-h}`;
-    const on = doneDays.has(day);
-    s += `<path d="${d}" stroke="${on ? ((r + c) % 3 === 0 ? '#5e9e55' : '#e2789b') : '#cbbfae'}" stroke-width="${on ? 1.8 : 1}" ${on ? '' : 'stroke-dasharray="2 3"'}/><circle cx="${x}" cy="${y}" r="1.8" fill="#5a5148"/>`;
+    const on = doneDays.has(day), f = on ? 0 : (part.get(day) || 0), col = (r + c) % 3 === 0 ? '#5e9e55' : '#e2789b';
+    s += on ? `<path d="${d}" stroke="${col}" stroke-width="1.8"/>`
+      : `<path d="${d}" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 3"/>` + (f ? `<path d="${d}" pathLength="100" stroke="${col}" stroke-width="1.8" stroke-dasharray="${(f * 100).toFixed(1)} 100"/>` : '');
+    s += `<circle cx="${x}" cy="${y}" r="1.8" fill="#5a5148"/>`;
   }
   return `<svg class="${cls}" viewBox="0 0 200 120" role="img" aria-label="Kolam with ${doneDays.size} of 30 loops drawn">${s}</g></svg>`;
 }
@@ -276,7 +279,9 @@ function renderCircle(){
   const ae = document.activeElement; if (ae && ae.closest && ae.closest('dialog')) { /* keep dialogs untouched */ }
   const n = C.day, t = todayN(), future = n > t, my = me();
   const mineDone = new Set(my ? P.map((_, i) => i + 1).filter(d => done(my.id, d)) : []);
-  const anyDone = new Set(P.map((_, i) => i + 1).filter(d => C.members.some(m => done(m.id, d))));
+  const allDays = P.map((_, i) => i + 1);
+  const allDone = new Set(C.members.length ? allDays.filter(d => C.members.every(m => done(m.id, d))) : []);
+  const someDone = new Map(allDays.filter(d => !allDone.has(d)).map(d => [d, C.members.filter(m => done(m.id, d)).length / C.members.length]).filter(([, f]) => f > 0));
   const countToday = C.members.filter(m => done(m.id, n)).length;
   const myNudges = my ? C.nudges.filter(x => x.to === my.id && !x.seen && !done(my.id, x.day)) : [];
   let banner = '';
@@ -304,7 +309,7 @@ function renderCircle(){
   }).join('');
   const pending = my && !future ? C.members.filter(m => m.id !== my.id && !done(m.id, n)) : [];
   const wa = pending.length ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Kili says: pasuram ${n} is waiting for you, ${pending.map(m => m.name).join(' & ')}! ${circleLink(C.id)}-${n}`)}">Also nudge on WhatsApp ↗</a>` : '';
-  const kolDone = anyDone.size;
+  const kolDone = allDone.size, kolPart = someDone.size;
   app.className = 'page';
   app.innerHTML = `${lotusKolam()}
   <a class="back" href="#">‹ Home</a>
@@ -315,7 +320,7 @@ function renderCircle(){
   ${verseHTML(n, kindOf())}
   <div class="chant">${btn}</div>
   <div class="sec"><h4>${n === t ? 'Today' : 'Pasuram ' + n} in the circle <span>${countToday} of ${C.members.length} chanted</span></h4><div class="people">${rows || '<p class="hint">No one has joined yet.</p>'}</div>${wa}</div>
-  <div class="sec"><h4>Our kolam</h4><div class="kgrow">${gridKolam(anyDone, '')}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'A new loop appears each day someone in the circle chants. Finish it together by Bhogi.'}</p></div></div>
+  <div class="sec"><h4>Our kolam</h4><div class="kgrow">${gridKolam(allDone, '', someDone)}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'Each loop colours in as friends chant that day, and closes when everyone has.' + (kolPart ? ` ${kolPart} ${kolPart === 1 ? 'day is' : 'days are'} waiting on a friend. Send Kili!` : ' Finish it together by Bhogi.')}</p></div></div>
   <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
   if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
 }
@@ -387,7 +392,7 @@ document.addEventListener('click', async e => {
   if (b.hasAttribute('data-chant') && my) {
     const id = my.id + '-' + C.day;
     if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); }
-    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); toast(['Andal smiles. Well done!', 'Another loop on your kolam.', 'Kili is proud of you.'][C.day % 3]); await write('checks', id, C.checks[id]); }
+    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); toast(C.members.every(m => C.checks[m.id + '-' + C.day]) ? 'Everyone has chanted! A new loop on your kolam.' : ['Andal smiles. Well done!', 'Kili is proud of you.', 'Now nudge the others to finish the loop.'][C.day % 3]); await write('checks', id, C.checks[id]); }
     return;
   }
   if (b.dataset.kili && my) {
@@ -443,4 +448,21 @@ function route(){
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); centerDay(); });
 route(); centerDay();
 if (!shared) console.info('Thiruppavai Circles: no Firebase config, saving on this device only.');
+// ---------- footer: feedback and coffee ----------
+{
+  const K = window.CREATOR || {};
+  const coffee = K.coffee || (K.upi ? `upi://pay?pa=${encodeURIComponent(K.upi)}&pn=${encodeURIComponent(K.name || 'Thiruppavai Circles')}&tn=${encodeURIComponent('A coffee for Thiruppavai Circles')}&cu=INR` : '');
+  if (coffee) { const a = $('coffee'); a.href = coffee; a.hidden = false; }
+  if (K.name) { $('madeBy').textContent = 'Made with love by ' + K.name; }
+  $('fbOpen').addEventListener('click', () => { $('fbText').value = ''; $('fbDlg').showModal(); });
+  $('fbClose').addEventListener('click', () => $('fbDlg').close());
+  $('fbForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('fbText').value.trim().slice(0, 1000), name = $('fbName').value.trim().slice(0, 40);
+    if (!text) return;
+    $('fbDlg').close();
+    try { await db.collection('feedback').doc(rid(16)).set({text, name, at: Date.now()}); toast('Thank you! Kili carried your note to the creator.'); }
+    catch(err) { toast("Couldn't send just now. Please try again later."); }
+  });
+}
 }
