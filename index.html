@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- When you upload new files, raise ?v=12 below to ?v=13 and update the "Version" line, so phones load the new files. -->
+<!-- When you upload new files, raise ?v=13 below to ?v=14 and update the "Version" line, so phones load the new files. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fdebef">
 <title>Thiruppavai Circles</title>
@@ -11,7 +11,7 @@
 <meta property="og:description" content="Thirty Margazhi mornings with Andal, together with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@400;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -49,7 +49,7 @@
 <div id="joinMine" hidden><p class="hint" style="margin:0 0 8px;font-weight:700;color:var(--ink)">Already in this circle? Tap your name.</p><div class="who" id="joinWho"></div><p class="hint" style="margin:14px 0 0;font-weight:700;color:var(--ink)">New here? Type your name.</p></div>
 <p class="hint" style="margin:0" id="joinHint">Type your name once. Your ticks are saved under it on this phone.</p>
 <input class="t" id="joinName" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name" required>
-<div class="row"><button class="btn pink">Join</button><button class="btn ghost" type="button" id="joinLater">Just reading</button></div>
+<div class="row"><button class="btn ghost" type="button" id="joinLater">Just reading</button><button class="btn pink">Join</button></div>
 <a class="link" href="#start" id="joinOwn" style="text-align:center">Not part of this group? Start your own circle →</a>
 </form></dialog>
 
@@ -76,15 +76,15 @@
 <select class="t" id="setKind"></select>
 <div id="memberList" style="margin-top:10px"></div>
 </div>
-<div class="row"><button class="btn pink" value="save">Save</button><button class="btn ghost" type="button" id="closeSet">Close</button></div>
 <a class="btn ghost" id="otherPhone" target="_blank" rel="noopener">📱 Use on another phone</a>
+<div class="row"><button class="btn ghost" type="button" id="closeSet">Close</button><button class="btn pink" value="save">Save</button></div>
 <button type="button" class="link" id="switchMe">Not you? Switch person on this phone</button>
 </form></dialog>
 
 <footer class="foot">
 <div class="footbtns"><button type="button" class="pill" id="fbOpen">💬 Send feedback</button><a class="pill coffee" id="coffee" target="_blank" rel="noopener" hidden>☕ Buy me a coffee</a></div>
 <p id="madeBy"></p>
-<p class="ver">Version 12 · 21 Dec 2026</p>
+<p class="ver">Version 13 · 21 Dec 2026</p>
 </footer>
 
 <dialog id="fbDlg"><form id="fbForm">
@@ -92,16 +92,16 @@
 <p class="hint" style="margin:0">Ideas, a spelling fix in the Tamil, or just a kind word. Only the creator of this site reads it.</p>
 <textarea class="t" id="fbText" maxlength="1000" rows="5" placeholder="What would make this better?" aria-label="Your feedback" required></textarea>
 <input class="t" id="fbName" maxlength="40" placeholder="Your name (optional)" aria-label="Your name (optional)">
-<div class="row"><button class="btn pink">Send</button><button class="btn ghost" type="button" id="fbClose">Cancel</button></div>
+<div class="row"><button class="btn ghost" type="button" id="fbClose">Cancel</button><button class="btn pink">Send</button></div>
 </form></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=12"></script>
-<script src="creator.js?v=12"></script>
-<script src="pasurams.js?v=12"></script>
-<script src="pasurams-ta.js?v=12"></script>
-<script src="videos.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="firebase-config.js?v=13"></script>
+<script src="creator.js?v=13"></script>
+<script src="pasurams.js?v=13"></script>
+<script src="pasurams-ta.js?v=13"></script>
+<script src="videos.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

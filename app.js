@@ -244,7 +244,7 @@ function viewHome(){
     <p style="margin:8px 0 0;font-weight:800;color:var(--lotus-d)">Read today's pasuram →</p></a>
   ${mine.length ? `<div class="mine"><h4>Your circles</h4>${mine.map(([id, c]) => `<a class="ccard" href="#c-${esc(id)}">${esc(c.name)}<span>Open →</span></a>`).join('')}</div>` : ''}
   <div class="stack"><a class="btn pink" href="#start">Start a circle</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
-  <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn green" style="width:auto">Open</button></form>
+  <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn pink" style="width:auto">Open</button></form>
   <div class="how">
     <h4>What's a circle?</h4>
     <p class="howsub">A small private group, like your family, friends or colleagues, reading one Thiruppavai pasuram a day together this Margazhi.</p>
