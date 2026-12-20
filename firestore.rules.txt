@@ -1,10 +1,18 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{col}/{id} {
-      allow read: if col in ['members', 'checks', 'nudges'];
-      allow write: if col in ['members', 'checks', 'nudges']
-                   && (request.resource == null || request.resource.data.size() < 12);
+    // A circle can be opened only by someone who has its link (no listing of all circles).
+    match /circles/{cid} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create, update: if request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt'])
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() <= 40;
+      match /{sub}/{id} {
+        allow read: if sub in ['members', 'checks', 'nudges', 'lotus'];
+        allow write: if sub in ['members', 'checks', 'nudges', 'lotus']
+                     && (request.resource == null || request.resource.data.size() < 8);
+      }
     }
   }
 }

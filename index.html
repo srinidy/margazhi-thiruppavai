@@ -3,155 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f0d2b">
-<title>Thiruppavai 30-day tracker</title>
-<meta name="description" content="A shared 30-day Thiruppavai tracker for a small circle of friends, who join by adding their name. Each day shows Andal's pasuram in Tamil script and English transliteration with a short meaning, a button to mark it chanted, and a nudge button to remind a friend who hasn't. Indigo dawn colours with a saffron kolam, like a Margazhi daily chanting checklist or habit tracker.">
+<meta name="theme-color" content="#fdebef">
+<title>Thiruppavai Circles</title>
+<meta name="description" content="Thirty Margazhi mornings with Andal, together with friends. Start a private circle, read the day's pasuram in Tamil and English, tick it off and gently nudge each other.">
+<meta property="og:title" content="Thiruppavai Circles">
+<meta property="og:description" content="Thirty Margazhi mornings with Andal, together with friends.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Noto+Serif+Tamil:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
-<style>:root{color-scheme:dark;--bg:#16143a;--deep:#0f0d2b;--card:#201d4f;--ink:#f6f1e7;--mute:#b9b3d6;--line:#37336e;--saf:#f28c28;--mari:#f6c445;--ok:#7fd1a8}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit}
-button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;touch-action:manipulation}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mari);outline-offset:2px}
-button:disabled{cursor:default}
-a{color:var(--mari)}
-input{font-size:16px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#0f0d2b;color:var(--ink);padding:0 14px;width:100%}
-.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
-header{background:radial-gradient(120% 140% at 85% 110%,#7a3a5c 0,#3a2a6a 35%,var(--deep) 70%);padding:18px 0 16px;position:relative;overflow:hidden}
-header .wrap{position:relative;z-index:1}
-h1{font:400 clamp(30px,5vw,48px)/1.05 Marcellus,serif;margin:0}
-h1 small{display:block;font:600 15px/1.4 Mukta,sans-serif;color:var(--mari);margin-top:6px}
-.kolam{position:absolute;right:-70px;top:-50px;width:300px;opacity:.2;pointer-events:none}
-.people{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none}
-.people::-webkit-scrollbar{display:none}
-.pill{flex:none;display:flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff22;border-radius:999px;padding:5px 14px 5px 5px;color:var(--ink);min-height:48px;text-align:left}
-.pill.mine{border-color:var(--mari)}
-.pill .t{line-height:1.15;font-size:15px;font-weight:600;white-space:nowrap}
-.pill .t small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.pill.add{border-style:dashed;padding:0 16px;color:var(--mari);font-weight:600}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 19px Marcellus,serif;color:#16143a;flex:none}
-#banner{display:none;background:var(--saf);color:#241200}
-#banner .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:10px;flex-wrap:wrap}
-#banner button{background:#241200;color:#fff;min-height:40px}
-.join{background:var(--mari);color:#241a00;border-radius:22px;padding:18px;margin-top:16px}
-.join h3{color:#241a00}
-.join p{margin:4px 0 12px}
-.join .claims{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.join .claims button{background:#241a00;color:#fff}
-.join form{display:flex;gap:8px}
-.join input{background:#fff8e6;color:#241a00;border-color:#d9a92a}
-.join form button{background:#241a00;color:#fff;flex:none}
-.strip{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 0 8px;scrollbar-width:none}
-.strip::-webkit-scrollbar{display:none}
-.chip{flex:none;scroll-snap-align:center;width:54px;border-radius:14px;background:var(--card);color:var(--ink);padding:7px 0 6px;border:2px solid transparent;display:grid;justify-items:center;gap:1px}
-.chip .n{font:400 19px/1 Marcellus,serif}
-.chip .d{font-size:13px;color:var(--mute);white-space:nowrap}
-.chip .dots{display:flex;gap:2px;max-width:46px;flex-wrap:wrap;justify-content:center;min-height:7px}
-.chip .dots i{width:6px;height:6px;border-radius:50%;background:#ffffff22}
-.chip.today{border-color:var(--saf)}
-.chip[aria-current=true]{background:var(--mari);color:#241a00}
-.chip[aria-current=true] .d{color:#5a4300}
-.chip.future{opacity:.5}
-main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;padding:6px 0 32px}
-.card{background:var(--card);border-radius:22px;padding:20px clamp(16px,3vw,28px)}
-.dayhead{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.dayhead h2{font:400 clamp(26px,4vw,38px)/1.05 Marcellus,serif;margin:0}
-.dayhead p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.nav{display:flex;gap:8px;flex:none}
-.nav button{background:#ffffff14;color:var(--ink);width:44px;padding:0;font-size:22px}
-.nav button:disabled{opacity:.35}
-.tabs{display:flex;gap:4px;margin:16px 0 4px;background:#0f0d2b;border-radius:999px;padding:4px;width:max-content;max-width:100%}
-.tabs button{background:transparent;color:var(--mute);min-height:38px;padding:0 14px;font-size:15px}
-.tabs button[aria-pressed=true]{background:#ffffff1c;color:var(--ink)}
-.verse{margin-top:10px;max-width:62ch}
-.ta{font:400 18px/1.7 "Noto Serif Tamil",serif}
-.en{font-size:17px;line-height:1.7;color:#e9e2ff;font-style:italic}
-.verse p{margin:0}
-.verse>.ta p:nth-child(even),.verse>.en p:nth-child(even){padding-left:1.2em}
-.pair{padding:5px 0}.pair:nth-child(2n){padding-left:1.2em}
-.pair .en{font-size:15px;line-height:1.45;color:#cfc6f2}
-.gist{margin:18px 0 0;border-left:3px solid var(--saf);padding:2px 0 2px 14px;color:var(--mute)}
-.gist b{color:var(--ink);font-weight:600}
-aside{display:grid;gap:16px;align-content:start}
-.done{width:100%;min-height:56px;font-size:18px;font-weight:700;background:var(--saf);color:#241200;border-radius:16px}
-.done.on{background:var(--ok);color:#06251a}
-.done:disabled{background:#ffffff14;color:var(--mute)}
-#mbar{display:none}
-.who{display:grid;gap:8px;margin-top:12px}
-.row{display:flex;align-items:center;gap:10px;background:#ffffff0b;border-radius:14px;padding:7px 8px}
-.row .t{flex:1;font-size:15px;line-height:1.3}
-.row .t small{display:block;color:var(--mute);font-size:13px}
-.row button{background:transparent;border:1px solid var(--mari);color:var(--mari);min-height:40px;padding:0 14px;font-size:15px;flex:none}
-.row button:disabled{border-color:var(--line);color:var(--mute)}
-.row .tick{color:var(--ok);font-weight:700;font-size:15px;flex:none;padding-right:6px}
-h3{margin:0;font:400 22px/1.2 Marcellus,serif}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-.wa{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#16143a;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:20}
-#toast.show{opacity:1}
-.grid30{display:grid;gap:4px 3px;font-size:13px;align-items:center;margin-top:12px}
-.grid30 i{aspect-ratio:1;border-radius:3px;background:#ffffff12;display:block}
-.grid30 b{font:400 15px Marcellus,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
-dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(420px,calc(100vw - 24px))}
-dialog::backdrop{background:#0008}
-dialog form{display:grid;gap:12px}
-dialog .acts{display:flex;gap:8px;flex-wrap:wrap}
-dialog .acts .pri{background:var(--saf);color:#241200;font-weight:700}
-dialog .acts .sec{background:#ffffff14;color:var(--ink)}
-dialog .acts .del{background:transparent;color:#ff8fa3;margin-left:auto}
-footer{background:var(--deep);color:var(--mute);font-size:14px;padding:22px 0 30px}
-@media(max-width:860px){
-main{grid-template-columns:minmax(0,1fr)}
-aside .done{display:none}
-#mbar{display:block;position:sticky;bottom:0;z-index:10;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#16143a00,#16143a 30%)}
-#toast{bottom:calc(86px + env(safe-area-inset-bottom))}
-}
-@media(max-width:600px){.ta{font-size:17px}.card{border-radius:18px}dialog{margin:auto auto 12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;600;700;800&family=Noto+Serif+Tamil:wght@400;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-<svg class="kolam" viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#f6c445" stroke-width="2"><g id="k"><path d="M100 20c30 30 30 50 0 80-30-30-30-50 0-80z"/><circle cx="100" cy="60" r="4" fill="#f6c445"/></g><use href="#k" transform="rotate(45 100 100)"/><use href="#k" transform="rotate(90 100 100)"/><use href="#k" transform="rotate(135 100 100)"/><use href="#k" transform="rotate(180 100 100)"/><use href="#k" transform="rotate(225 100 100)"/><use href="#k" transform="rotate(270 100 100)"/><use href="#k" transform="rotate(315 100 100)"/><circle cx="100" cy="100" r="14"/><circle cx="100" cy="100" r="92" stroke-dasharray="2 8"/></svg>
-<div class="wrap">
-<h1>Thiruppavai, together<small>One pasuram a day · Margazhi, 16 Dec 2026 → 14 Jan 2027</small></h1>
-<div class="people" id="people" aria-label="Chanting circle"></div>
-</div>
-</header>
-<div id="banner" role="status"><div class="wrap"><span id="bannerText"></span><button id="bannerOk">Chant now</button></div></div>
-<div class="wrap">
-<nav class="strip" id="strip" aria-label="Days"></nav>
-<main>
-<article class="card" id="day"></article>
-<aside>
-<section class="card">
-<button class="done" id="doneBtn">Mark today's pasuram chanted</button>
-<h3 id="circleTitle" style="margin-top:4px">Who has chanted</h3>
-<div class="who" id="who"></div>
-<p class="note" id="syncNote">Connecting…</p>
-</section>
-<section class="card">
-<h3>All 30 days</h3>
-<div class="grid30" id="grid30"></div>
-</section>
-</aside>
-</main>
-</div>
-<div id="mbar"><button class="done" id="doneBtn2">Mark today's pasuram chanted</button></div>
-<footer><div class="wrap">Thiruppavai by Andal (Kodhai), 30 pasurams sung in the Tamil month of Margazhi. The English lines are a transliteration for chanting; the note under each verse is a short meaning.</div></footer>
-<dialog id="nameDlg"><form method="dialog" id="nameForm">
-<h3 id="dlgTitle">Your name</h3>
-<input id="dlgName" maxlength="24" autocomplete="nickname" aria-label="Name" required>
-<div class="acts"><button class="pri" value="save">Save</button><button class="sec" value="cancel" formnovalidate>Cancel</button><button class="del" id="dlgLeave" value="leave" formnovalidate>Not me</button></div>
-</form></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="pencil"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+<symbol id="parrot" viewBox="0 0 160 205">
+<g class="draw" stroke="#4a433b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 142c40-6 92-10 150-22" fill="none" stroke-width="2.2"/>
+<path d="M120 128c10-12 24-14 34-10-6 10-18 14-34 10z" fill="#e3f0dc"/><path d="M122 127c10-4 20-6 30-8" fill="none"/>
+<path d="M76 132c8 22 18 44 34 70l-8 2c-12-22-24-46-32-70z" fill="#7cb86c"/>
+<path d="M70 133c4 24 8 46 18 70l-7 1c-8-22-14-46-17-70z" fill="#a6d496"/>
+<path d="M60 64c-10 8-14 26-12 44 2 16 10 28 22 30 12 1 22-8 26-22 4-16 0-36-10-48-8-8-18-10-26-4z" fill="#a6d496"/>
+<path d="M76 70c12 8 18 26 14 46-2 10-8 18-14 20 2-22 2-44 0-66z" fill="#5e9e55"/>
+<path d="M80 84c4 8 6 18 5 28M76 92c2 8 3 18 2 28M84 100c2 6 2 12 0 18" fill="none" stroke-width="1.1"/>
+<circle cx="64" cy="48" r="17" fill="#b5dca6"/>
+<path d="M50 60c6 6 18 8 28 2" fill="none" stroke="#d4546f" stroke-width="2.4"/>
+<path d="M52 63c6 4 16 5 24 1" fill="none" stroke="#3f3830" stroke-width="1"/>
+<path d="M48 44c-8-2-15 4-15 12 0 6 3 10 6 12 0-5 3-8 8-8" fill="#d4546f"/>
+<path d="M47 60c-3 2-3 6-1 7 3 0 5-2 6-5" fill="#a83a57"/>
+<circle cx="61" cy="44" r="4.2" fill="#fffaf0"/><circle cx="61.5" cy="44" r="2.4" fill="#2f2924" stroke="none"/><circle cx="62.4" cy="43.1" r=".8" fill="#fff" stroke="none"/>
+<path d="M70 34c4 2 7 6 8 10" fill="none" stroke-width="1"/>
+<path d="M64 136c-2 4-1 7 2 8M70 137c-1 4 0 7 3 8M66 138c1 3 3 5 5 5" fill="none" stroke-width="1.3"/>
+</g>
+</symbol>
+<symbol id="lotus" viewBox="0 0 40 30"><g class="draw" fill="#fbe3ea" stroke="#c4527a" stroke-width="1.4" stroke-linejoin="round"><path d="M20 4c5 6 5 14 0 20-5-6-5-14 0-20z"/><path d="M20 24c-2-7-8-12-15-12 1 8 7 12 15 12z"/><path d="M20 24c2-7 8-12 15-12-1 8-7 12-15 12z"/><path d="M6 26c8 2 20 2 28 0" fill="none" stroke="#5e9e55"/></g></symbol>
+<symbol id="lamp" viewBox="0 0 60 90"><g class="draw" fill="none" stroke="#5a5148" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6c5 6 5 12 0 15-5-3-5-9 0-15z" fill="#f6c3d2" stroke="#c4527a"/><path d="M12 26c6 6 30 6 36 0"/><path d="M14 26c4-3 28-3 32 0"/><path d="M30 30v34"/><path d="M26 40h8M25 52h10"/><path d="M18 76c0-8 24-8 24 0"/><path d="M12 84c0-6 36-6 36 0z" fill="#e3f0dc"/></g></symbol>
+</defs>
+</svg>
+
+<main class="page" id="app"><p class="loading">Lighting the lamp…</p></main>
+
 <dialog id="joinDlg"><form id="joinForm">
-<h3>Vanakkam! What's your name?</h3>
-<p class="note" style="margin:0">Enter it once — your daily ticks and nudges are saved under it.</p>
-<input id="joinName" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name" required>
-<div class="acts"><button class="pri">Start chanting</button><button class="sec" type="button" id="joinLater">Just looking</button></div>
+<h3 id="joinTitle">Join the circle</h3>
+<p class="hint" style="margin:0">Type your name once. Your ticks are saved under it on this phone.</p>
+<input class="t" id="joinName" maxlength="24" placeholder="Your name" autocomplete="nickname" aria-label="Your name" required>
+<div class="row"><button class="btn pink">Join</button><button class="btn ghost" type="button" id="joinLater">Just reading</button></div>
 </form></dialog>
+
+<dialog id="inviteDlg"><div style="display:grid;gap:12px">
+<h3>Invite friends</h3>
+<p class="hint" style="margin:0">Anyone with this link can see and join your circle. Share it only with your friends.</p>
+<div class="linkbox"><code id="inviteLink"></code><button type="button" id="copyInvite">Copy</button></div>
+<a class="btn green" id="waInvite" target="_blank" rel="noopener">Send on WhatsApp</a>
+<button class="btn ghost" type="button" id="closeInvite">Done</button>
+</div></dialog>
+
+<dialog id="setDlg"><form id="setForm">
+<h3>Circle settings</h3>
+<label class="hint" for="setMe" style="font-weight:700;color:var(--ink)">Your name</label>
+<input class="t" id="setMe" maxlength="24" aria-label="Your name">
+<div id="ownerBits" hidden>
+<label class="hint" for="setCircle" style="font-weight:700;color:var(--ink);display:block;margin-bottom:6px">Circle name</label>
+<input class="t" id="setCircle" maxlength="40" aria-label="Circle name">
+<div id="memberList" style="margin-top:10px"></div>
+</div>
+<div class="row"><button class="btn pink" value="save">Save</button><button class="btn ghost" type="button" id="closeSet">Close</button></div>
+<button type="button" class="link" id="switchMe">Not you? Switch person on this phone</button>
+</form></dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>

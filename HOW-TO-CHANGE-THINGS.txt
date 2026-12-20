@@ -1,0 +1,58 @@
+THIRUPPAVAI CIRCLES - WHERE TO CHANGE WHAT
+
+There are two places. Each does one job:
+
+  GITHUB   = the website itself (what people see).  Change a file here and the site updates in 1-2 minutes.
+  FIREBASE = the shared notebook (names, ticks, nudges, lotuses). You rarely touch it.
+
+------------------------------------------------------------
+THE FILES (all on GitHub)
+------------------------------------------------------------
+  pasurams.js        The 30 pasurams: Tamil lines, English lines, Meaning,
+                     "A word to hold", and "For today". Fix lyrics or rewrite meanings here.
+  styles.css         Colours, fonts, sizes. The colours are on the first lines:
+                       --cream  page background      --lotus  pink buttons
+                       --parrot green ticks          --ink    text colour
+  index.html         The page frame, the drawings (Kili, lotus, lamp) and the pop-up boxes.
+  app.js             How everything works (the start date, buttons, wording on the screens).
+                       Start date:     const START = new Date(2026, 11, 16)   (month 11 = December)
+                       Special days:   const SPECIAL = {27: 'Koodaravalli', 30: 'Bhogi'}
+  firebase-config.js Connects the site to your Firebase project. Don't change.
+  firestore.rules.txt  A copy of the security rules (the real ones live in Firebase).
+
+------------------------------------------------------------
+HOW TO EDIT A FILE ON GITHUB (no software needed)
+------------------------------------------------------------
+  1. Open github.com/srinidy/<your-repository>
+  2. Click the file (for example pasurams.js)
+  3. Click the pencil icon (top right of the file)
+  4. Use Ctrl+F / Cmd+F to find the text, edit it
+  5. Click "Commit changes" (green button), then "Commit changes" again
+  6. Wait 1-2 minutes, then reload the site
+  Keep the quotes " " and commas exactly as they are around the text you change.
+  If the site goes blank after an edit, you removed a quote or comma: open the
+  file's "History" on GitHub and look at what changed, or ask Claude.
+
+------------------------------------------------------------
+HOW TO REPLACE ALL FILES (for a new version)
+------------------------------------------------------------
+  1. Open your repository > Add file > Upload files
+  2. Drag in all the files from the new folder (same names replace the old ones)
+  3. Commit changes
+
+------------------------------------------------------------
+FIREBASE (console.firebase.google.com > Thiruppavai)
+------------------------------------------------------------
+  Rules:   Databases & Storage > Firestore > Rules tab. Paste firestore.rules.txt > Publish.
+           Only needed when Claude gives you new rules.
+  Data:    Firestore > Data tab shows every circle, its members, ticks, nudges and lotuses.
+           You can delete a circle or a mistaken name here (click it > three dots > Delete).
+  Usage:   Firestore > Usage tab. The free plan allows 50,000 reads and 20,000 writes a day,
+           plenty for many circles. You will never be charged on the Spark plan.
+
+------------------------------------------------------------
+GOOD TO KNOW
+------------------------------------------------------------
+  - Anyone with a circle's link can join it. Share links only with friends.
+  - Each phone remembers who you are. On a new phone, type the same name to get your ticks back.
+  - Circle owners (whoever started it) can rename the circle and remove people in Settings.

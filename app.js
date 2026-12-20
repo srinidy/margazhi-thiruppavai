@@ -1,250 +1,406 @@
+// Thiruppavai Circles
+// Views (all on the URL hash):
+//   (none)        home
+//   #start        start a circle
+//   #day-5        read a pasuram on your own
+//   #c-<id>       a circle, today
+//   #c-<id>-5     a circle, pasuram 5
+// Data (Firestore): circles/<id> {name, owner, createdAt}
+//   circles/<id>/members/<mid> {name, order}
+//   circles/<id>/checks/<mid>-<day> {who, day, at}
+//   circles/<id>/nudges/<from>-<to>-<day> {from, to, day, at, seen}
+//   circles/<id>/lotus/<from>-<to>-<day> {from, to, day, at}
 {
 const P = window.PASURAMS;
-const START = new Date(2026, 11, 16);
-const SHARE_URL = location.protocol.startsWith('http') ? location.origin + location.pathname : '';
-const COLORS = ['#f6c445','#ff8fa3','#8fd3ff','#9be3a8','#c9a7ff','#ffb27a','#7ee0e0','#f7a8e0','#d7e37a','#a9b8ff'];
-const MAX = 10;
+const START = new Date(2026, 11, 16); // Margazhi 1 = 16 Dec 2026; day 30 = 14 Jan 2027 (Bhogi)
+const SPECIAL = {27: 'Koodaravalli', 30: 'Bhogi'};
+const AV = ['#e3f0dc', '#fbe3ea', '#f3e8d4', '#e8e4f3', '#fdeccc', '#dff0ef', '#f7e1f0', '#eef3d2'];
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = $('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v)}catch(e){}}};
 const dayDate = n => new Date(START.getFullYear(), START.getMonth(), START.getDate() + n - 1);
 const fmt = d => d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
-const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const todayN = () => Math.round((midnight(new Date()) - START) / 864e5) + 1;
+const todayN = () => Math.round((new Date(new Date().toDateString()) - START) / 864e5) + 1;
 const clampDay = n => Math.min(30, Math.max(1, n));
-const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const base = () => location.href.split('#')[0];
+const circleLink = id => base() + '#c-' + id;
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2800); }
+const kiliSvg = (w) => `<svg viewBox="0 0 160 205" style="width:${w}px" aria-hidden="true"><use href="#parrot"/></svg>`;
+const lotusSvg = `<svg viewBox="0 0 40 30" aria-hidden="true"><use href="#lotus"/></svg>`;
 
-let members = [];  // [{id, name, uid, order}]
-let checks = {};   // "<mid>-<day>" -> {who, day, at}
-let nudges = [];
-let myUid = null, localMid = ls.get('tp-mid'), isOwner = false;
-let view = ls.get('tp-view') || 'both';
-let cur = clampDay(todayN());
-let db = null, live = false, loaded = false;
+// ---------- prefs ----------
+const pref = {
+  lang: ls.get('tpc-lang') || 'both',
+  sleep: ls.get('tpc-sleep') === '1',
+  big: ls.get('tpc-big') === '1',
+};
+function applyBig(){ document.documentElement.style.setProperty('--fs', pref.big ? 1.18 : 1); }
+applyBig();
+const myCircles = () => { try { return JSON.parse(ls.get('tpc-circles') || '{}'); } catch(e) { return {}; } };
+function rememberCircle(id, name){ const m = myCircles(); m[id] = {name, at: Date.now()}; ls.set('tpc-circles', JSON.stringify(m)); }
 
-const hashDay = () => { const m = /^#day-(\d+)$/.exec(location.hash); return m ? clampDay(+m[1]) : null; };
-if (hashDay()) cur = hashDay();
-
-const meM = () => members.find(m => myUid && m.uid === myUid) || members.find(m => m.id === localMid && (!m.uid || !myUid || m.uid === myUid)) || null;
-const mem = id => members.find(m => m.id === id);
-const color = m => COLORS[members.indexOf(m) % COLORS.length];
-const initial = m => esc((m.name || '?').trim().charAt(0).toUpperCase());
-const nm = m => esc(m ? m.name : 'Someone');
-function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2600); }
-const done = (id, d) => !!checks[id + '-' + d];
-const count = id => P.filter((_, i) => done(id, i + 1)).length;
-function streak(id){ let n = 0, d = clampDay(todayN()); if (!done(id, d)) d--; while (d >= 1 && done(id, d)) { n++; d--; } return n; }
-
-function renderPeople(){
-  const me = meM();
-  $('people').innerHTML = members.map(m => `<button class="pill ${m === me ? 'mine' : ''}" data-edit="${esc(m.id)}" ${m === me || isOwner ? '' : 'tabindex="-1"'}><span class="av" style="background:${color(m)}">${initial(m)}</span><span class="t">${nm(m)}${m === me ? ' · you' : ''}<small>${count(m.id)}/30 · ${streak(m.id)} day streak</small></span></button>`).join('')
-    + (!me && members.length < MAX ? `<button class="pill add" data-join>+ Add your name</button>` : '');
-}
-let asked = false;
-function renderJoin(){
-  if (!loaded || meM() || asked || $('nameDlg').open) return;
-  asked = true; openJoin();
-}
-function openJoin(){ const d = $('joinDlg'); if (d.open) return; $('joinName').value = ''; d.showModal(); $('joinName').focus(); }
-$('joinLater').onclick = () => $('joinDlg').close();
-function renderStrip(){
-  const t = todayN();
-  $('strip').innerHTML = P.map((_, i) => {
-    const n = i + 1;
-    return `<button class="chip ${n === t ? 'today' : ''} ${n > t ? 'future' : ''}" data-day="${n}" aria-current="${n === cur}" aria-label="Day ${n}"><span class="n">${n}</span><span class="d">${fmt(dayDate(n))}</span><span class="dots">${members.map(m => `<i style="${done(m.id, n) ? 'background:' + color(m) : ''}"></i>`).join('')}</span></button>`;
-  }).join('');
-}
-function renderDay(){
-  const p = P[cur - 1], t = todayN();
-  const rel = cur === t ? 'Today' : cur < t ? (t - cur === 1 ? 'Yesterday' : `${t - cur} days ago`) : `Opens in ${cur - t} day${cur - t > 1 ? 's' : ''}`;
-  const ta = `<div class="ta" lang="ta">${p.ta.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
-  const en = `<div class="en">${p.en.map(l => `<p>${esc(l)}</p>`).join('')}</div>`;
-  $('day').innerHTML = `
-    <div class="dayhead"><div><h2>Pasuram ${cur}</h2><p>${rel} · ${dayDate(cur).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'})}</p></div>
-    <div class="nav"><button id="prev" aria-label="Previous day" ${cur === 1 ? 'disabled' : ''}>‹</button><button id="next" aria-label="Next day" ${cur === 30 ? 'disabled' : ''}>›</button></div></div>
-    <div class="tabs" role="group" aria-label="Lyrics language">${[['both','Both'],['ta','தமிழ்'],['en','English']].map(([k,l]) => `<button data-view="${k}" aria-pressed="${view === k}">${l}</button>`).join('')}</div>
-    <div class="verse">${view === 'both' ? p.ta.map((l, i) => `<div class="pair"><p class="ta" lang="ta">${esc(l)}</p><p class="en">${esc(p.en[i])}</p></div>`).join('') : view === 'ta' ? ta : en}</div>
-    <p class="gist"><b>Meaning.</b> ${esc(p.g)}</p>`;
-}
-function renderSide(){
-  const t = todayN(), future = cur > t, me = meM();
-  const label = cur === t ? "today's pasuram" : `pasuram ${cur}`;
-  for (const btn of [$('doneBtn'), $('doneBtn2')]) {
-    if (!me) { btn.disabled = false; btn.className = 'done'; btn.textContent = 'Enter your name to mark it chanted'; btn.dataset.act = 'join'; }
-    else if (future) { btn.disabled = true; btn.className = 'done'; btn.textContent = `Opens on ${fmt(dayDate(cur))}`; btn.dataset.act = ''; }
-    else if (done(me.id, cur)) { btn.disabled = false; btn.className = 'done on'; btn.textContent = `✓ Chanted ${label} · undo`; btn.dataset.act = 'toggle'; }
-    else { btn.disabled = false; btn.className = 'done'; btn.textContent = `Mark ${label} chanted`; btn.dataset.act = 'toggle'; }
-  }
-  $('circleTitle').textContent = `Pasuram ${cur} · who has chanted`;
-  $('who').innerHTML = members.length ? members.map(m => {
-    const c = checks[m.id + '-' + cur];
-    let right = '';
-    if (c) right = `<span class="tick">✓ Done</span>`;
-    else if (me && m !== me && !future) {
-      const sent = nudges.some(n => n.from === me.id && n.to === m.id && n.day === cur);
-      right = `<button data-nudge="${esc(m.id)}" ${sent ? 'disabled' : ''}>${sent ? 'Nudged' : 'Nudge'}</button>`;
-    }
-    const when = c && c.at ? new Date(c.at).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}) : '';
-    return `<div class="row"><span class="av" style="background:${color(m)}">${initial(m)}</span><span class="t">${nm(m)}${m === me ? ' (you)' : ''}<small>${c ? 'Chanted ' + esc(when) : future ? 'Not open yet' : m.uid || m === me ? 'Not yet' : 'Hasn’t joined yet'}</small></span>${right}</div>`;
-  }).join('') : '<p class="note">No one has joined yet.</p>';
-  if (me && !future && SHARE_URL) {
-    const pending = members.filter(m => m !== me && !done(m.id, cur));
-    if (pending.length) {
-      const msg = `🙏 ${pending.map(m => m.name).join(' & ')}: Thiruppavai pasuram ${cur} is waiting for you! — ${me.name} ${SHARE_URL}#day-${cur}`;
-      $('who').insertAdjacentHTML('beforeend', `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Also nudge on WhatsApp ↗</a>`);
-    }
-  }
-}
-function renderGrid(){
-  const g = $('grid30');
-  g.style.gridTemplateColumns = `minmax(0,72px) repeat(30,minmax(0,1fr))`;
-  g.innerHTML = members.map(m => `<b style="color:${color(m)}">${nm(m)}</b>` + P.map((_, i) => `<i title="${nm(m)} · day ${i+1}" style="${done(m.id, i+1) ? 'background:' + color(m) : ''}"></i>`).join('')).join('');
-}
-function renderBanner(){
-  const me = meM();
-  const mine = me ? nudges.filter(n => n.to === me.id && !n.seen && !done(me.id, n.day)) : [];
-  if (!mine.length) { $('banner').style.display = 'none'; return; }
-  const from = [...new Set(mine.map(n => mem(n.from)?.name || 'A friend'))].join(' & ');
-  const days = [...new Set(mine.map(n => n.day))].sort((a,b) => a-b);
-  $('bannerText').textContent = `${from} nudged you to chant pasuram ${days.join(', ')}.`;
-  $('banner').style.display = 'block';
-  $('bannerOk').onclick = async () => {
-    go(days[0]); $('banner').style.display = 'none';
-    for (const n of mine) await save('nudges/' + n.id, {...n, seen: true});
-  };
-}
-function render(){
-  renderPeople(); renderJoin(); renderStrip(); renderDay(); renderSide(); renderGrid(); renderBanner();
-}
-function go(n){
-  cur = clampDay(n);
-  if (location.hash !== '#day-' + cur) history.replaceState(null, '', '#day-' + cur);
-  render();
-  document.querySelector('.chip[aria-current=true]')?.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
-}
-
-// storage
-const LOCAL = 'tp-local2';
-function loadLocal(){ try { const o = JSON.parse(ls.get(LOCAL) || '{}'); members = o.members || []; checks = o.checks || {}; nudges = o.nudges || []; } catch(e) {} }
-function saveLocal(){ ls.set(LOCAL, JSON.stringify({members, checks, nudges})); }
-async function save(path, data){
-  const [col, id] = path.split('/');
-  if (col === 'checks') { if (data) checks[id] = data; else delete checks[id]; }
-  else if (col === 'members') { const i = members.findIndex(m => m.id === id); if (!data) { if (i >= 0) members.splice(i, 1); } else if (i >= 0) members[i] = {...data, id}; else members.push({...data, id}); }
-  else { const i = nudges.findIndex(n => n.id === id); if (i >= 0) nudges[i] = data; else nudges.push(data); }
-  render();
-  if (!live) { saveLocal(); return; }
-  try { data ? await db.doc(path).set(data) : await db.doc(path).delete(); }
-  catch (e) { toast(e && e.code === 'invalid_argument' ? "You can view but not save — check the Firestore rules." : "Couldn't save, try again."); }
-}
-function memberDoc(m, patch){ const {id, ...rest} = m; return {...rest, ...patch}; }
-
-function claim(id){
-  const m = mem(id); if (!m) return;
-  localMid = id; ls.set('tp-mid', id);
-  save('members/' + id, memberDoc(m, {uid: myUid}));
-  toast(`Welcome, ${m.name}!`);
-}
-function join(name){
-  name = name.trim().slice(0, 24); if (!name) return;
-  const same = members.find(m => m.name.trim().toLowerCase() === name.toLowerCase() && (!m.uid || m.uid === myUid));
-  if (same) return claim(same.id);
-  if (members.length >= MAX) return toast('The circle is full.');
-  const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  localMid = id; ls.set('tp-mid', id);
-  save('members/' + id, {name, uid: myUid, order: Date.now()});
-  toast(`Welcome, ${name}!`);
-}
-let editing = null;
-function openEdit(id){
-  const m = mem(id), me = meM(); if (!m || (m !== me && !isOwner)) return;
-  editing = m;
-  $('dlgTitle').textContent = m === me ? 'Your name' : `Rename ${m.name}`;
-  $('dlgName').value = m.name;
-  $('dlgLeave').textContent = m === me ? 'Not me' : 'Remove';
-  $('nameDlg').showModal();
-}
-$('nameDlg').addEventListener('close', () => {
-  const m = editing, v = $('nameDlg').returnValue; editing = null;
-  if (!m) return;
-  if (v === 'save') { const n = $('dlgName').value.trim().slice(0, 24); if (n && n !== m.name) save('members/' + m.id, memberDoc(m, {name: n})); }
-  if (v === 'leave') {
-    if (m === meM()) { localMid = null; ls.set('tp-mid', null); if (m.uid) save('members/' + m.id, memberDoc(m, {uid: null})); else render(); }
-    else if (isOwner) save('members/' + m.id, null);
-  }
-});
-
-document.addEventListener('submit', e => {
-  if (e.target.id === 'joinForm') { e.preventDefault(); $('joinDlg').close(); join($('joinName').value); }
-});
-document.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
-  if (b.dataset.join !== undefined) return openJoin();
-  if (b.dataset.edit) return openEdit(b.dataset.edit);
-  if (b.dataset.day) return go(+b.dataset.day);
-  if (b.dataset.view) { view = b.dataset.view; ls.set('tp-view', view); renderDay(); return; }
-  if (b.id === 'prev') return go(cur - 1);
-  if (b.id === 'next') return go(cur + 1);
-  if (b.classList.contains('done')) {
-    const me = meM();
-    if (b.dataset.act === 'join' || !me) return openJoin();
-    const k = me.id + '-' + cur;
-    if (checks[k]) save('checks/' + k, null);
-    else { save('checks/' + k, {who: me.id, day: cur, at: Date.now()}); toast(`Pasuram ${cur} chanted. Andal is pleased 🌼`); }
-    return;
-  }
-  if (b.dataset.nudge) {
-    const me = meM(); if (!me) return;
-    const to = b.dataset.nudge, id = `${me.id}-${to}-${cur}`;
-    save('nudges/' + id, {id, from: me.id, to, day: cur, at: Date.now(), seen: false});
-    toast(`Nudged ${mem(to)?.name || ''} — they'll see it when they open the page.`);
-  }
-});
-addEventListener('keydown', e => {
-  if (e.target.closest('input,textarea,dialog')) return;
-  if (e.key === 'ArrowLeft') go(cur - 1);
-  if (e.key === 'ArrowRight') go(cur + 1);
-});
-addEventListener('hashchange', () => { const h = hashDay(); if (h && h !== cur) go(h); });
-addEventListener('claude:export', e => e.detail.setRows('#grid30', P.map((_, i) => Object.fromEntries([['Day', String(i+1)], ['Date', fmt(dayDate(i+1))], ...members.map(m => [m.name, done(m.id, i+1) ? 'Chanted' : ''])]))));
-
-render();
-setTimeout(() => document.querySelector('.chip[aria-current=true]')?.scrollIntoView({inline:'center', block:'nearest'}), 50);
-
-(async () => {
-  const note = $('syncNote');
+// ---------- database: Firestore, or this phone only ----------
+let db = null, shared = false;
+{
   const cfg = window.FIREBASE_CONFIG || {};
-  if (!window.firebase || !cfg.apiKey || cfg.apiKey.startsWith('PASTE')) {
-    loadLocal();
-    if (!members.length) members = [{id:'S', name:'Srinidy', uid:null, order:1}, {id:'C', name:'Chandhnee', uid:null, order:2}];
-    loaded = true; render();
-    note.textContent = 'Not connected to the shared database yet (firebase-config.js), so ticks are saved on this device only.';
+  if (window.firebase && cfg.apiKey && !cfg.apiKey.startsWith('PASTE')) {
+    try { firebase.initializeApp(cfg); db = firebase.firestore(); shared = true; } catch(e) { db = null; }
+  }
+  if (!db) db = localDB();
+}
+// A tiny stand-in with the same calls we use, saved in this browser only.
+function localDB(){
+  const KEY = 'tpc-localdb';
+  const load = () => { try { return JSON.parse(ls.get(KEY) || '{}'); } catch(e) { return {}; } };
+  let data = load(); const subs = new Set();
+  const save = () => { ls.set(KEY, JSON.stringify(data)); subs.forEach(f => f()); };
+  const snapDoc = (path) => ({id: path.split('/').pop(), exists: path in data, data: () => data[path]});
+  const doc = path => ({
+    collection: sub => collection(path + '/' + sub),
+    get: async () => snapDoc(path),
+    set: async v => { data[path] = JSON.parse(JSON.stringify(v)); save(); },
+    update: async v => { data[path] = {...data[path], ...v}; save(); },
+    delete: async () => { delete data[path]; save(); },
+    onSnapshot(cb){ const f = () => cb(snapDoc(path)); subs.add(f); setTimeout(f); return () => subs.delete(f); },
+  });
+  const collection = path => ({
+    doc: id => doc(path + '/' + id),
+    onSnapshot(cb){
+      const f = () => { const docs = Object.keys(data).filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1).map(snapDoc);
+        cb({docs, empty: !docs.length, metadata: {fromCache: false}}); };
+      subs.add(f); setTimeout(f); return () => subs.delete(f);
+    },
+  });
+  return {doc, collection};
+}
+
+// ---------- drawings ----------
+function lotusKolam(svg){
+  const Pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
+  const lens = (r1, r2, a, w, col, sw) => { const [x1,y1] = Pt(r1,a), [x2,y2] = Pt(r2,a), m = (r1+r2)/2, [cx1,cy1] = Pt(m, a + w), [cx2,cy2] = Pt(m, a - w);
+    return `<path d="M${x1} ${y1} Q${cx1} ${cy1} ${x2} ${y2} Q${cx2} ${cy2} ${x1} ${y1}" stroke="${col}" stroke-width="${sw}"/>`; };
+  let s = '<g class="draw" fill="none" stroke-linecap="round">';
+  for (let i = 0; i < 8; i++) s += lens(6, 46, i * Math.PI / 4, .32, '#e2789b', 1.6);
+  for (let i = 0; i < 16; i++) s += lens(40, 78, i * Math.PI / 8 + Math.PI / 16, .16, i % 2 ? '#6b6258' : '#5e9e55', 1.2);
+  for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, [x,y] = Pt(96,a), [x2,y2] = Pt(96,a + Math.PI/16), [cx,cy] = Pt(112, a + Math.PI/32);
+    s += `<path d="M${x} ${y} Q${cx} ${cy} ${x2} ${y2}" stroke="#6b6258" stroke-width="1.1"/>`; }
+  s += `<circle r="86" stroke="#cbbfae" stroke-width="1" stroke-dasharray="2 4"/><circle r="2.2" fill="#4a433b"/>`;
+  for (let i = 0; i < 8; i++) { const [x,y] = Pt(28, i*Math.PI/4 + Math.PI/8); s += `<circle cx="${x}" cy="${y}" r="1.9" fill="#4a433b"/>`; }
+  for (let i = 0; i < 16; i++) { const [x,y] = Pt(62, i*Math.PI/8); s += `<circle cx="${x}" cy="${y}" r="1.7" fill="#4a433b"/>`; }
+  for (let i = 0; i < 32; i++) { const [x,y] = Pt(104, i*Math.PI/16 + Math.PI/32); s += `<circle cx="${x}" cy="${y}" r="1.5" fill="#4a433b"/>`; }
+  return `<svg class="hk" viewBox="-120 -120 240 240" aria-hidden="true">${s}</g></svg>`;
+}
+// 6 x 5 pulli kolam: one loop per day; filled loops are the days someone chanted
+function gridKolam(doneDays, cls){
+  const cols = 6, rows = 5, gx = 30, gy = 22, ox = 25, oy = 16;
+  let s = '<g class="draw" fill="none" stroke-linecap="round">';
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const day = r * cols + c + 1, x = ox + c * gx, y = oy + r * gy, w = gx / 2, h = gy / 2, k = 0.78;
+    const d = `M${x} ${y-h} Q${x+w*k} ${y-h*k} ${x+w} ${y} Q${x+w*k} ${y+h*k} ${x} ${y+h} Q${x-w*k} ${y+h*k} ${x-w} ${y} Q${x-w*k} ${y-h*k} ${x} ${y-h}`;
+    const on = doneDays.has(day);
+    s += `<path d="${d}" stroke="${on ? ((r + c) % 3 === 0 ? '#5e9e55' : '#e2789b') : '#cbbfae'}" stroke-width="${on ? 1.8 : 1}" ${on ? '' : 'stroke-dasharray="2 3"'}/><circle cx="${x}" cy="${y}" r="1.8" fill="#5a5148"/>`;
+  }
+  return `<svg class="${cls}" viewBox="0 0 200 120" role="img" aria-label="Kolam with ${doneDays.size} of 30 loops drawn">${s}</g></svg>`;
+}
+
+// ---------- greeting ----------
+function greeting(){
+  const t = todayN(), h = new Date().getHours();
+  const part = h < 5 ? 'before dawn' : h < 12 ? 'early morning' : h < 17 ? 'afternoon' : 'evening';
+  if (t < 1) return `Margazhi begins on ${fmt(START)}`;
+  if (t > 30) return 'Margazhi is complete';
+  return `Margazhi ${t} · ${part}`;
+}
+
+// ---------- verse block (shared by solo and circle views) ----------
+function verseHTML(n){
+  const p = P[n - 1], lines = pref.sleep ? 2 : 8;
+  const ln = i => pref.lang === 'ta' ? `<p class="ln ta" lang="ta">${esc(p.ta[i])}</p>`
+    : pref.lang === 'en' ? `<p class="ln en">${esc(p.en[i])}</p>`
+    : `<p class="ln"><span class="ta" lang="ta">${esc(p.ta[i])}</span><br><span class="en">${esc(p.en[i])}</span></p>`;
+  const t = todayN(), rel = n === t ? 'Today' : n < t ? (t - n === 1 ? 'Yesterday' : fmt(dayDate(n))) : 'Opens ' + fmt(dayDate(n));
+  return `
+  <div class="vh"><div><h2>Pasuram ${n}</h2><span class="date">${rel} · ${dayDate(n).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})}${SPECIAL[n] ? `<span class="chip">${SPECIAL[n]}</span>` : ''}</span></div></div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Lyrics">${[['both','Both'],['ta','தமிழ்'],['en','English']].map(([k,l]) => `<button data-lang="${k}" aria-pressed="${pref.lang === k}">${l}</button>`).join('')}</div>
+    <button class="aa" data-big aria-pressed="${pref.big}" aria-label="Bigger text">Aa</button>
+    <button class="tog" data-sleep aria-pressed="${pref.sleep}"><span class="sw"></span>Baby's asleep</button>
+  </div>
+  <div class="verse ${pref.lang === 'en' ? 'only-en' : ''}">${Array.from({length: lines}, (_, i) => ln(i)).join('')}
+  ${pref.sleep ? `<button class="more" data-sleep>Show all 8 lines</button>` : ''}</div>
+  <div class="deep">
+    <div class="c m1"><h5>Meaning</h5>${esc(p.m)}</div>
+    ${pref.sleep ? '' : `<div class="c m2"><h5>A word to hold · <i lang="ta">${esc(p.w.ta)}</i></h5><b>${esc(p.w.tr)}.</b> ${esc(p.w.t)}</div>`}
+    <div class="c m3"><h5>For today</h5><p>${esc(p.f)}</p></div>
+  </div>`;
+}
+function daysHTML(cur, doneSet, hrefFor){
+  const t = todayN();
+  return `<nav class="days" aria-label="Days">${P.map((_, i) => { const n = i + 1;
+    return `<a class="d ${doneSet.has(n) ? 'done' : ''} ${n === t ? 'today' : ''} ${n > t ? 'future' : ''}" href="${hrefFor(n)}" aria-current="${n === cur}" aria-label="Pasuram ${n}${doneSet.has(n) ? ', chanted' : ''}">${n}<small>${dayDate(n).getDate()}</small></a>`; }).join('')}</nav>`;
+}
+function centerDay(){ requestAnimationFrame(() => { const a = app.querySelector('.d[aria-current=true]'), nav = app.querySelector('.days'); if (a && nav) nav.scrollLeft = a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2; }); }
+
+// ---------- views ----------
+function viewHome(){
+  stopCircle();
+  const t = clampDay(todayN()), p = P[t - 1], mine = Object.entries(myCircles()).sort((a, b) => b[1].at - a[1].at);
+  app.className = 'page home';
+  app.innerHTML = `${lotusKolam()}
+  <div class="top"><p class="dawn">${greeting()}</p><h1 class="brand">Thiruppavai Circles<small>Thirty Margazhi mornings with Andal, together with friends.</small></h1>
+  <svg class="bird" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot"/></svg></div>
+  <a class="card" href="#day-${t}" style="display:block;text-decoration:none;color:inherit"><h3>${todayN() === t ? 'Today' : 'Pasuram'} · Pasuram ${t}</h3>
+    <p class="ta" lang="ta">${esc(p.ta[0])}</p><p class="en">${esc(p.en[0])}</p><p class="ta" lang="ta">${esc(p.ta[1])}</p><p class="en">${esc(p.en[1])}</p>
+    <p style="margin:8px 0 0;font-weight:800;color:var(--lotus-d)">Read today's pasuram →</p></a>
+  ${mine.length ? `<div class="mine"><h4>Your circles</h4>${mine.map(([id, c]) => `<a class="ccard" href="#c-${esc(id)}">${esc(c.name)}<span>Open →</span></a>`).join('')}</div>` : ''}
+  <div class="stack"><a class="btn pink" href="#start">Start a circle</a><button class="btn ghost" id="haveLink">I have a circle link</button></div>
+  <form class="pastebox" id="pasteForm" hidden style="margin:10px 20px 0"><input class="t" id="pasteLink" placeholder="Paste your circle link" aria-label="Circle link"><button class="btn green" style="width:auto">Open</button></form>
+  <p class="note">Circles are private. Only people with your link can see or join.</p>
+  ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
+  <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
+}
+
+function viewStart(){
+  stopCircle();
+  app.className = 'page';
+  app.innerHTML = `${lotusKolam()}
+  <a class="back" href="#">‹ Home</a>
+  <div class="top" style="padding-top:6px"><h1 class="brand">Start a circle<small>Takes ten seconds. No sign-up.</small></h1></div>
+  <form class="form" id="startForm">
+    <label>Name your circle<input class="t" id="cName" maxlength="40" placeholder="Velachery Ammas" required><span class="hint">Only your friends will see this.</span></label>
+    <label>Your name<input class="t" id="cMe" maxlength="24" placeholder="Your name" autocomplete="nickname" required></label>
+    <button class="btn pink">Create our circle</button>
+  </form>
+  <p class="note">Kili will remind your friends gently. No streaks, no pressure: missed days wait for you.</p>
+  <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
+  setTimeout(() => $('cName')?.focus(), 50);
+}
+
+function viewSolo(n){
+  stopCircle();
+  app.className = 'page';
+  app.innerHTML = `${lotusKolam()}
+  <a class="back" href="#">‹ Home</a>
+  ${daysHTML(n, new Set(), d => '#day-' + d)}
+  ${verseHTML(n)}
+  <div class="sec" style="text-align:center"><h4 style="justify-content:center">Chant with friends</h4>
+  <p class="hint" style="margin:0 0 12px">Start a private circle to tick off each day together and nudge each other gently.</p>
+  <a class="btn pink" href="#start">Start a circle</a></div>
+  <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
+  centerDay();
+}
+
+// ---------- circle state ----------
+const C = {id: null, info: null, members: [], checks: {}, nudges: [], lotus: [], unsub: [], loaded: 0, missing: false, day: 1, asked: false};
+const meKey = () => 'tpc-me-' + C.id;
+const meId = () => { const id = ls.get(meKey()); return C.members.some(m => m.id === id) ? id : null; };
+const me = () => C.members.find(m => m.id === meId()) || null;
+const mem = id => C.members.find(m => m.id === id);
+const avBg = m => AV[Math.max(0, C.members.indexOf(m)) % AV.length];
+const initial = m => esc((m?.name || '?').trim().charAt(0).toUpperCase());
+const done = (mid, d) => !!C.checks[mid + '-' + d];
+const isOwner = () => C.info && meId() && C.info.owner === meId();
+
+function stopCircle(){ C.unsub.forEach(f => f()); Object.assign(C, {id: null, info: null, members: [], checks: {}, nudges: [], lotus: [], unsub: [], loaded: 0, missing: false, asked: false}); }
+function openCircle(id, day){
+  C.day = day;
+  if (C.id === id) { renderCircle(); centerDay(); return; }
+  stopCircle(); C.id = id;
+  app.className = 'page';
+  app.innerHTML = `${lotusKolam()}<p class="loading">Opening your circle…</p>`;
+  const ref = db.collection('circles').doc(id);
+  const fail = () => { app.innerHTML = `${lotusKolam()}<a class="back" href="#">‹ Home</a><p class="loading">Can't reach the circle right now. Check your connection and reload.</p>`; };
+  const timer = setTimeout(() => { if (C.loaded < 2) toast('Still connecting…'); }, 8000);
+  C.unsub.push(() => clearTimeout(timer));
+  C.unsub.push(ref.onSnapshot(s => {
+    if (s.metadata && s.metadata.fromCache && !s.exists) return;
+    if (!s.exists) { C.missing = true; renderCircle(); return; }
+    const v = s.data(); C.info = {name: String(v.name || 'Our circle').slice(0, 40), owner: v.owner || null};
+    rememberCircle(id, C.info.name); C.loaded |= 1; renderCircle();
+  }, fail));
+  C.unsub.push(ref.collection('members').onSnapshot(s => {
+    C.members = s.docs.map(d => { const v = d.data(); return {id: d.id, name: String(v.name || 'Friend').slice(0, 24), order: +v.order || 0}; }).sort((a, b) => a.order - b.order);
+    if (!s.metadata || !s.metadata.fromCache) C.loaded |= 2;
+    renderCircle();
+  }, fail));
+  C.unsub.push(ref.collection('checks').onSnapshot(s => { const o = {}; s.docs.forEach(d => { const v = d.data(); if (v && typeof v.who === 'string' && v.day >= 1 && v.day <= 30) o[d.id] = v; }); C.checks = o; renderCircle(); }, fail));
+  C.unsub.push(ref.collection('nudges').onSnapshot(s => { C.nudges = s.docs.map(d => ({...d.data(), id: d.id})).filter(n => typeof n.to === 'string'); renderCircle(); }, fail));
+  C.unsub.push(ref.collection('lotus').onSnapshot(s => { C.lotus = s.docs.map(d => ({...d.data(), id: d.id})).filter(n => typeof n.to === 'string'); renderCircle(); }, fail));
+}
+const cref = () => db.collection('circles').doc(C.id);
+async function write(sub, id, data){
+  try { const r = cref().collection(sub).doc(id); data ? await r.set(data) : await r.delete(); }
+  catch (e) { toast("Couldn't save. Check your connection and try again."); }
+}
+
+function renderCircle(){
+  if (!C.id) return;
+  if (C.missing) { app.innerHTML = `${lotusKolam()}<a class="back" href="#">‹ Home</a><div class="top"><h1 class="brand">Circle not found<small>This link may be incomplete. Ask your friend to send it again, or start your own circle.</small></h1></div><div class="stack"><a class="btn pink" href="#start">Start a circle</a></div>`; return; }
+  if (C.loaded < 3) return;
+  const ae = document.activeElement; if (ae && ae.closest && ae.closest('dialog')) { /* keep dialogs untouched */ }
+  const n = C.day, t = todayN(), future = n > t, my = me();
+  const mineDone = new Set(my ? P.map((_, i) => i + 1).filter(d => done(my.id, d)) : []);
+  const anyDone = new Set(P.map((_, i) => i + 1).filter(d => C.members.some(m => done(m.id, d))));
+  const countToday = C.members.filter(m => done(m.id, n)).length;
+  const myNudges = my ? C.nudges.filter(x => x.to === my.id && !x.seen && !done(my.id, x.day)) : [];
+  let banner = '';
+  if (myNudges.length) {
+    const from = [...new Set(myNudges.map(x => mem(x.from)?.name || 'A friend'))].join(' & ');
+    const days = [...new Set(myNudges.map(x => x.day))].sort((a, b) => a - b);
+    banner = `<div class="banner">${kiliSvg(40)}<p><b>Kili brings word from ${esc(from)}:</b> pasuram ${days.join(', ')} ${days.length > 1 ? 'are' : 'is'} waiting for you.</p><button class="x" data-seen>Thanks</button></div>`;
+  }
+  const btn = !my ? `<button class="btn pink" data-join>Join to tick off your day</button>`
+    : future ? `<button class="btn pink" disabled style="opacity:.5">Opens on ${fmt(dayDate(n))}</button>`
+    : done(my.id, n) ? `<button class="btn green" data-chant>Chanted ✓ <span style="font-weight:600;opacity:.85">· tap to undo</span></button>`
+    : `<button class="btn pink" data-chant>I chanted ${n === t ? 'today' : 'pasuram ' + n}</button>`;
+  const rows = C.members.map(m => {
+    const c = C.checks[m.id + '-' + n], isMe = my && m.id === my.id;
+    const lot = C.lotus.filter(x => x.to === m.id && x.day === n), gave = my && lot.some(x => x.from === my.id);
+    let right = '';
+    if (c) right = isMe || !my ? (lot.length ? `<span class="lot">${lotusSvg}${lot.length}</span>` : '')
+      : `<button class="lot" data-lotus="${esc(m.id)}" aria-pressed="${gave}" aria-label="Send ${esc(m.name)} a lotus">${lotusSvg}${lot.length || ''}</button>`;
+    else if (my && !isMe && !future) {
+      const sent = C.nudges.some(x => x.from === my.id && x.to === m.id && x.day === n);
+      right = `<button class="kili" data-kili="${esc(m.id)}" ${sent ? 'disabled' : ''}>${kiliSvg(22)}${sent ? 'Kili sent' : 'Send Kili'}</button>`;
+    }
+    const when = c && c.at ? 'chanted at ' + new Date(c.at).toLocaleTimeString('en-GB', {hour:'numeric', minute:'2-digit'}) : future ? 'opens soon' : 'not yet';
+    return `<div class="pr"><span class="av" style="background:${avBg(m)}">${initial(m)}</span><span class="n">${esc(m.name)}${isMe ? ' (you)' : ''}<small>${when}</small></span>${right}</div>`;
+  }).join('');
+  const pending = my && !future ? C.members.filter(m => m.id !== my.id && !done(m.id, n)) : [];
+  const wa = pending.length ? `<a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Kili says: pasuram ${n} is waiting for you, ${pending.map(m => m.name).join(' & ')}! ${circleLink(C.id)}-${n}`)}">Also nudge on WhatsApp ↗</a>` : '';
+  const kolDone = anyDone.size;
+  app.className = 'page';
+  app.innerHTML = `${lotusKolam()}
+  <a class="back" href="#">‹ Home</a>
+  <div class="circlebar" style="padding-top:4px"><h2>${esc(C.info.name)}</h2><small>${C.members.length} ${C.members.length === 1 ? 'friend' : 'friends'} · ${t < 1 ? 'starts ' + fmt(START) : t > 30 ? 'Margazhi complete' : 'Day ' + t + ' of 30'}</small></div>
+  <div class="cacts"><button class="pill" data-invite>Invite friends</button>${my ? `<button class="pill" data-settings>Settings</button>` : `<button class="pill" data-join>Join</button>`}</div>
+  ${banner}
+  ${daysHTML(n, mineDone, d => `#c-${C.id}-${d}`)}
+  ${verseHTML(n)}
+  <div class="chant">${btn}</div>
+  <div class="sec"><h4>${n === t ? 'Today' : 'Pasuram ' + n} in the circle <span>${countToday} of ${C.members.length} chanted</span></h4><div class="people">${rows || '<p class="hint">No one has joined yet.</p>'}</div>${wa}</div>
+  <div class="sec"><h4>Our kolam</h4><div class="kgrow">${gridKolam(anyDone, '')}<p><b>${kolDone} of 30</b>${kolDone === 30 ? 'Complete! Your circle finished the kolam together. Andal would be so pleased.' : 'A new loop appears each day someone in the circle chants. Finish it together by Bhogi.'}</p></div></div>
+  <svg class="lamp" viewBox="0 0 60 90" aria-hidden="true"><use href="#lamp"/></svg>`;
+  if (!my && !C.asked && !$('joinDlg').open) { C.asked = true; openJoin(); }
+}
+
+// ---------- dialogs ----------
+function openJoin(){ $('joinTitle').textContent = 'Join ' + (C.info?.name || 'the circle'); $('joinName').value = ''; $('joinDlg').showModal(); $('joinName').focus(); }
+$('joinLater').onclick = () => $('joinDlg').close();
+$('joinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('joinName').value.trim().slice(0, 24); if (!name) return;
+  $('joinDlg').close();
+  const same = C.members.find(m => m.name.trim().toLowerCase() === name.toLowerCase());
+  if (same) { ls.set(meKey(), same.id); toast(`Welcome back, ${same.name}!`); renderCircle(); return; }
+  const id = 'm' + rid(8); ls.set(meKey(), id);
+  await write('members', id, {name, order: Date.now()});
+  toast(`Welcome, ${name}! Kili is happy you're here.`);
+});
+function openInvite(){
+  const link = circleLink(C.id);
+  $('inviteLink').textContent = link;
+  $('waInvite').href = 'https://wa.me/?text=' + encodeURIComponent(`Join our Thiruppavai circle "${C.info.name}" for Margazhi. One pasuram a day, together: ${link}`);
+  $('inviteDlg').showModal();
+}
+$('copyInvite').onclick = async () => { try { await navigator.clipboard.writeText($('inviteLink').textContent); toast('Link copied'); } catch(e) { toast('Press and hold the link to copy it'); } };
+$('closeInvite').onclick = () => $('inviteDlg').close();
+function openSettings(){
+  const my = me(); if (!my) return;
+  $('setMe').value = my.name;
+  $('ownerBits').hidden = !isOwner();
+  if (isOwner()) {
+    $('setCircle').value = C.info.name;
+    $('memberList').innerHTML = C.members.filter(m => m.id !== my.id).map(m => `<div class="mrow"><span>${esc(m.name)}</span><button type="button" class="rm" data-remove="${esc(m.id)}">Remove</button></div>`).join('');
+  }
+  $('setDlg').showModal();
+}
+$('closeSet').onclick = () => $('setDlg').close();
+$('setForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('setDlg').close();
+  const my = me(); if (!my) return;
+  const n = $('setMe').value.trim().slice(0, 24);
+  if (n && n !== my.name) await write('members', my.id, {name: n, order: my.order});
+  if (isOwner()) { const cn = $('setCircle').value.trim().slice(0, 40); if (cn && cn !== C.info.name) { try { await cref().set({name: cn, owner: C.info.owner, createdAt: Date.now()}); } catch(err) { toast("Couldn't rename the circle."); } } }
+  toast('Saved');
+});
+$('memberList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-remove]'); if (!b) return;
+  const m = mem(b.dataset.remove); if (!m) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
+  b.closest('.mrow').remove(); await write('members', m.id, null); toast(`${m.name} removed`);
+});
+$('switchMe').onclick = () => { ls.set(meKey(), null); $('setDlg').close(); C.asked = false; renderCircle(); };
+
+// ---------- actions ----------
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || b.closest('dialog')) return;
+  if (b.id === 'haveLink') { $('pasteForm').hidden = false; $('pasteLink').focus(); return; }
+  if (b.dataset.lang) { pref.lang = b.dataset.lang; ls.set('tpc-lang', pref.lang); route(); return; }
+  if (b.hasAttribute('data-big')) { pref.big = !pref.big; ls.set('tpc-big', pref.big ? '1' : '0'); applyBig(); route(); return; }
+  if (b.hasAttribute('data-sleep')) { pref.sleep = !pref.sleep; ls.set('tpc-sleep', pref.sleep ? '1' : '0'); route(); return; }
+  if (b.hasAttribute('data-join')) return openJoin();
+  if (b.hasAttribute('data-invite')) return openInvite();
+  if (b.hasAttribute('data-settings')) return openSettings();
+  const my = me();
+  if (b.hasAttribute('data-chant') && my) {
+    const id = my.id + '-' + C.day;
+    if (C.checks[id]) { delete C.checks[id]; renderCircle(); await write('checks', id, null); }
+    else { C.checks[id] = {who: my.id, day: C.day, at: Date.now()}; renderCircle(); toast(['Andal smiles. Well done!', 'Another loop on your kolam.', 'Kili is proud of you.'][C.day % 3]); await write('checks', id, C.checks[id]); }
     return;
   }
-  try { firebase.initializeApp(cfg); db = firebase.firestore(); } catch (e) { note.textContent = 'Could not start Firebase — check firebase-config.js.'; loadLocal(); loaded = true; render(); return; }
-  live = true;
-  const timer = setTimeout(() => { note.textContent = "Can't reach the shared tracker yet — showing what we have."; }, 10000);
-  const got = new Set();
-  const ready = k => { got.add(k); if (got.size === 3) { clearTimeout(timer); note.textContent = 'Shared live with the circle. Nudges show up when your friend opens the page.'; } };
-  const fail = e => { clearTimeout(timer); note.textContent = (e && e.code === 'permission-denied') ? 'The database refused access — check the Firestore rules (step 4).' : 'Lost connection to the shared tracker — reload to retry.'; };
-  let seeded = false;
-  db.collection('members').onSnapshot(s => {
-    members = s.docs.map(d => { const v = d.data(); return {id: d.id, name: String(v.name || '').slice(0, 24) || 'Friend', uid: v.uid || null, order: +v.order || 0}; }).sort((a, b) => a.order - b.order);
-    if (!s.metadata.fromCache) {
-      if (s.empty && !seeded) { seeded = true; db.doc('members/S').set({name:'Srinidy', uid:null, order:1}); db.doc('members/C').set({name:'Chandhnee', uid:null, order:2}); }
-      loaded = true; ready('m');
-    }
-    render();
-  }, fail);
-  db.collection('checks').onSnapshot(s => {
-    const o = {};
-    s.docs.forEach(d => { const v = d.data(); if (v && typeof v.who === 'string' && v.day >= 1 && v.day <= 30) o[d.id] = v; });
-    checks = o; render();
-    if (!s.metadata.fromCache) ready('c');
-  }, fail);
-  db.collection('nudges').onSnapshot(s => {
-    nudges = s.docs.map(d => ({...d.data(), id: d.id})).filter(n => typeof n.from === 'string' && typeof n.to === 'string');
-    render();
-    if (!s.metadata.fromCache) ready('n');
-  }, fail);
-})();
+  if (b.dataset.kili && my) {
+    const to = b.dataset.kili, id = `${my.id}-${to}-${C.day}`;
+    await write('nudges', id, {from: my.id, to, day: C.day, at: Date.now(), seen: false});
+    toast(`Kili is flying to ${mem(to)?.name || 'your friend'}`);
+    return;
+  }
+  if (b.dataset.lotus && my) {
+    const to = b.dataset.lotus, id = `${my.id}-${to}-${C.day}`;
+    const had = C.lotus.some(x => x.id === id);
+    await write('lotus', id, had ? null : {from: my.id, to, day: C.day, at: Date.now()});
+    if (!had) toast(`A lotus for ${mem(to)?.name || 'your friend'}`);
+    return;
+  }
+  if (b.hasAttribute('data-seen') && my) {
+    for (const x of C.nudges.filter(x => x.to === my.id && !x.seen)) await write('nudges', x.id, {from: x.from, to: x.to, day: x.day, at: x.at, seen: true});
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'pasteForm') {
+    e.preventDefault();
+    const m = /c-([a-z0-9]{6,16})/.exec($('pasteLink').value.trim().toLowerCase());
+    if (m) location.hash = 'c-' + m[1]; else toast("That doesn't look like a circle link");
+  }
+  if (e.target.id === 'startForm') {
+    e.preventDefault();
+    const name = $('cName').value.trim().slice(0, 40), meName = $('cMe').value.trim().slice(0, 24);
+    if (!name || !meName) return;
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Creating…';
+    const id = rid(10), mid = 'm' + rid(8);
+    try {
+      await db.collection('circles').doc(id).set({name, owner: mid, createdAt: Date.now()});
+      await db.collection('circles').doc(id).collection('members').doc(mid).set({name: meName, order: Date.now()});
+      ls.set('tpc-me-' + id, mid); rememberCircle(id, name);
+      location.hash = 'c-' + id;
+      setTimeout(() => { if (C.info) openInvite(); }, 900);
+    } catch (err) { btn.disabled = false; btn.textContent = 'Create our circle'; toast("Couldn't create the circle. Check your connection."); }
+  }
+});
+
+// ---------- router ----------
+function route(){
+  const h = location.hash.slice(1);
+  let m;
+  if (!h) return viewHome();
+  if (h === 'start') return viewStart();
+  if ((m = /^day-(\d+)$/.exec(h))) return viewSolo(clampDay(+m[1]));
+  if ((m = /^c-([a-z0-9]{6,16})(?:-(\d+))?$/.exec(h))) return openCircle(m[1], m[2] ? clampDay(+m[2]) : clampDay(todayN()));
+  viewHome();
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); centerDay(); });
+route(); centerDay();
+if (!shared) console.info('Thiruppavai Circles: no Firebase config, saving on this device only.');
 }
