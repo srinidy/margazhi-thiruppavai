@@ -292,10 +292,11 @@ function viewHome(){
   <div class="top"><p class="dawn">${greeting()}</p><h1 class="brand">Thiruppavai Circles<small>Thirty Margazhi mornings with Andal, together with friends.</small></h1>
 </div>
   ${yours}${today}${actions}${how}
-  <a class="notelink" href="#notes"><b>What does Andal mean to you?</b><span>Read notes from others and leave yours →</span></a>
+  ${noteString()}
   <a class="wa" style="display:block;text-align:center;margin:14px 20px 0" target="_blank" rel="noopener" href="${appShare()}">Share the app with friends ↗</a>
   ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
   <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
+  fillNoteString();
 }
 
 function viewStart(){
@@ -339,6 +340,30 @@ const noteKolam = (tint, i) => sikkuSVG([4, 3, 2][i % 3], [3, 2, 3][i % 3], null
 const noteHTML = (n, i) => `<figure class="note ${NOTE_TINTS[i % NOTE_TINTS.length]}" style="--tilt:${[-1, .8, -.5, 1.1, -.8, .4][i % 6]}deg">${noteKolam(NOTE_TINTS[i % NOTE_TINTS.length], i)}
   <blockquote>${esc(n.text).replace(/\n\n+/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</blockquote>
   <figcaption>${n.name ? '~ ' + esc(n.name) : '~ a friend of Andal'}</figcaption></figure>`;
+
+// Home: Kili perched on a string of notes for Andal. Your note first, then approved notes, then an "add yours" peg.
+const TAG_TINTS = ['pink', 'green', 'butter'];
+const clip = (t, n) => { t = String(t).replace(/\s+/g, ' ').trim(); return t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n)).replace(/[,.;:!?]$/, '') + '…'; };
+const tagHTML = (q, name, i) => `<a class="nt-tag t-${TAG_TINTS[i % 3]}" href="#notes" style="--r:${[-4, 3, -2, 4, -3, 2][i % 6]}deg;--y:${[2, 14, 16, 4, 12, 6][i % 6]}px"><i></i><q>${esc(q)}</q><b>~ ${esc(name)}</b></a>`;
+function noteString(){
+  return `<div class="nt-string">
+    <div class="nt-head"><p class="nt-label">Kili is carrying notes to Andal.<span>What does she mean to you?</span></p>
+      <svg class="nt-bird" viewBox="0 0 160 205" aria-hidden="true"><use href="#parrot"/></svg></div>
+    <svg class="nt-thread" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path class="draw" d="M-5 6 Q200 46 405 6" fill="none" stroke="#b89a6a" stroke-width="1.6"/></svg>
+    <div class="nt-row" id="noteRow">${tagHTML('She was the only woman among the twelve Alvars…', 'Srinidy', 0)}${addTag(1)}</div>
+    <a class="nt-cta" href="#notes"><u>Read all the notes</u> →</a></div>`;
+}
+const addTag = i => `<a class="nt-tag nt-add" href="#notes" style="--r:${i % 2 ? 3 : -3}deg;--y:6px"><i></i><q>Your note here</q><b>＋ give Kili yours</b></a>`;
+async function fillNoteString(){
+  const row = $('noteRow'); if (!row) return;
+  try {
+    const s = await db.collection('notes').where('approved', '==', true).get();
+    const list = s.docs.map(d => d.data()).sort((a, b) => b.at - a.at).slice(0, 8);
+    if (!row.isConnected || !list.length) return;
+    row.innerHTML = tagHTML('She was the only woman among the twelve Alvars…', 'Srinidy', 0)
+      + list.map((n, i) => tagHTML(clip(n.text, 70), n.name || 'a friend of Andal', i + 1)).join('') + addTag(list.length + 1);
+  } catch(e) {}
+}
 function viewNotes(){
   stopCircle();
   app.className = 'page notes';
