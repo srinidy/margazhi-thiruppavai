@@ -229,5 +229,7 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;font-size:16px;line-hei
 .notelink{display:block;margin:16px 20px 0;padding:14px 18px;border-radius:20px;background:#fbf0c9;color:var(--ink);text-decoration:none;transform:rotate(-.6deg);box-shadow:0 8px 16px -12px #7a5a4a66}
 .notelink b{display:block;font:600 18px Fraunces,serif}
 .notelink span{font-size:14px;color:var(--soft);font-weight:700}
+.notes .top .brand{padding-right:0}
+.notes .top .dawn{padding-right:0;margin-right:0}
 .notes .top .brand small{max-width:300px;margin-left:auto;margin-right:auto}
 .jump{display:block;text-align:center;margin:10px 0 0;font-weight:800;color:var(--lotus-d);text-decoration:none}
