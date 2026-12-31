@@ -337,8 +337,11 @@ const NOTE_TINTS = ['pink', 'green', 'butter', 'pink', 'butter', 'green'];
 const NOTE_INK = {pink: '#c4527a', green: '#5e9e55', butter: '#b8862f'};
 // each note gets its own little sikku kolam in the corner (sizes vary; sides must share no common factor for one unbroken line)
 const noteKolam = (tint, i) => sikkuSVG([4, 3, 2][i % 3], [3, 2, 3][i % 3], null, 'nsk', NOTE_INK[tint]);
-const noteHTML = (n, i) => `<figure class="note ${NOTE_TINTS[i % NOTE_TINTS.length]}" style="--tilt:${[-1, .8, -.5, 1.1, -.8, .4][i % 6]}deg">${noteKolam(NOTE_TINTS[i % NOTE_TINTS.length], i)}
-  <blockquote>${esc(n.text).replace(/\n\n+/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</blockquote>
+// Long notes start folded (about six lines) so more notes fit on screen; "Read more" opens them.
+const LONG_NOTE = 260;
+const moreBtn = t => String(t).length > LONG_NOTE ? '<button type="button" class="more" onclick="const f=this.closest(\'.note\');f.classList.toggle(\'open\');this.textContent=f.classList.contains(\'open\')?\'Show less ↑\':\'Read more ↓\'">Read more ↓</button>' : '';
+const noteHTML = (n, i) => `<figure class="note${String(n.text).length > LONG_NOTE ? ' long' : ''} ${NOTE_TINTS[i % NOTE_TINTS.length]}" style="--tilt:${[-1, .8, -.5, 1.1, -.8, .4][i % 6]}deg">${noteKolam(NOTE_TINTS[i % NOTE_TINTS.length], i)}
+  <blockquote>${esc(n.text).replace(/\n\n+/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</blockquote>${moreBtn(n.text)}
   <figcaption>${n.name ? '~ ' + esc(n.name) : '~ a friend of Andal'}</figcaption></figure>`;
 
 // Home: Kili perched on a string of notes for Andal. Your note first, then approved notes, then an "add yours" peg.
@@ -372,9 +375,9 @@ function viewNotes(){
   <div class="top" style="padding-top:4px;text-align:center"><p class="dawn">Notes for Andal</p><h1 class="brand" style="text-align:center">What does Andal<br>mean to you?<small>What drew you to her, and to the Thiruppavai? Leave a note on the wall.</small></h1></div>
   <a class="jump" href="#noteForm" onclick="event.preventDefault();document.getElementById('noteForm').scrollIntoView({behavior:'smooth'});document.getElementById('noteText').focus({preventScroll:true})">Leave your note ↓</a>
   <div class="wall">
-    <figure class="note maker" style="--tilt:-0.6deg"><span class="pin" aria-hidden="true"></span>
+    <figure class="note maker long" style="--tilt:-0.6deg"><span class="pin" aria-hidden="true"></span>
       <p class="from">From the maker</p>
-      <blockquote>${MAKER_NOTE.text.split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>
+      <blockquote>${MAKER_NOTE.text.split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>${moreBtn(MAKER_NOTE.text)}
       <figcaption>~ ${esc(MAKER_NOTE.name)}</figcaption>${sikkuSVG(3, 2, null, 'nsk', '#c4527a')}</figure>
     <div class="notes-grid" id="notesGrid"><p class="hint" style="text-align:center">Gathering notes…</p></div>
   </div>

@@ -222,8 +222,10 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;font-size:16px;line-hei
 .note.maker figcaption{padding-right:76px;min-height:44px}
 .note.maker .pin{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#c4527a;box-shadow:inset -3px -3px 0 #a83a57,0 3px 5px #0003}
 .note.maker .from{margin:4px 0 8px;font:600 15px Fraunces,serif;color:#c4527a}
-.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;margin-top:30px;align-items:start}
-.notes-grid .note blockquote{font-size:15.5px}
+.notes-grid{display:flex;flex-direction:column;gap:26px;margin-top:34px}
+.notes-grid .note{width:88%;align-self:flex-start}
+.notes-grid .note:nth-child(even){align-self:flex-end}
+.notes-grid .note blockquote{font-size:16.5px}
 .notecard{margin:34px 20px 0;padding:18px;border-radius:20px;background:#fff;border:1.5px solid var(--line)}
 .notecard h4{margin:0 0 4px;font:600 20px Fraunces,serif}
 .notes .top .brand{padding-right:0}
@@ -249,3 +251,6 @@ textarea.t{resize:vertical;min-height:110px;font:inherit;font-size:16px;line-hei
 .nt-add q{color:var(--soft)}.nt-add b{color:var(--lotus-d)}
 .nt-string .nt-cta{display:block;text-align:center;margin-top:4px;font-size:14.5px;color:var(--lotus-d);font-weight:800;text-decoration:none}
 .nt-cta u{text-decoration-thickness:1.5px;text-underline-offset:3px}
+
+.note.long:not(.open) blockquote{max-height:7.3em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.note .more{display:block;margin:2px 0 4px;padding:6px 0;background:none;border:0;font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer}
