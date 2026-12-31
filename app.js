@@ -91,8 +91,11 @@ function localDB(){
     delete: async () => { delete data[path]; save(); },
     onSnapshot(cb){ const f = () => cb(snapDoc(path)); subs.add(f); setTimeout(f); return () => subs.delete(f); },
   });
+  const listDocs = path => Object.keys(data).filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1).map(snapDoc);
   const collection = path => ({
     doc: id => doc(path + '/' + id),
+    get: async () => ({docs: listDocs(path)}),
+    where: (f, op, v) => ({get: async () => ({docs: listDocs(path).filter(d => d.data()[f] === v)})}),
     onSnapshot(cb){
       const f = () => { const docs = Object.keys(data).filter(k => k.startsWith(path + '/') && k.split('/').length === path.split('/').length + 1).map(snapDoc);
         cb({docs, empty: !docs.length, metadata: {fromCache: false}}); };
@@ -144,6 +147,38 @@ function sikkuSVG(m, n, doneDays, cls, ink){
   const vw = W * S / 2 + 27, vh = H * S / 2 + 27;
   return ink ? `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" aria-hidden="true">${s}</g></svg>`
     : `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" role="img" aria-label="Your Margazhi thread with ${doneDays.size} of 30 dots woven">${s}</g></svg>`;
+}
+// The traditional 1-3-5-5-3-1 pulli kolam that decorates the notes page, drawn by hand on a grid.
+// One unbroken line weaves down the middle (teardrops top and bottom, loops round the side dots);
+// each side has a big petal, a round loop and an oval.
+function pulliKolam(cls, ink){
+  const S = 15, k = .55, T = ([x, y]) => `${(x * S).toFixed(1)} ${(y * S).toFixed(1)}`;
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]], mul = (p, m) => [p[0] * m, p[1] * m];
+  const unit = p => mul(p, 1 / Math.hypot(...p));
+  // a loop leaving crossing X1 heading a, going round the side n, and coming back into X2 heading b
+  const loop = (X1, a, X2, b, F, t, k2) => `C${T(add(X1, mul(a, k)))} ${T(add(F, mul(t, -k2)))} ${T(F)} C${T(add(F, mul(t, k2)))} ${T(add(X2, mul(b, -k)))} ${T(X2)} `;
+  const tear = (X, a, b, r) => { const n = unit([a[0] - b[0], a[1] - b[1]]), F = add(X, mul(n, 1 + r)); return loop(X, a, X, b, F, unit([-a[0] - b[0], -a[1] - b[1]]), .75); };
+  const lens = (X1, a, X2, b, r) => { const n = unit([a[0] - b[0], a[1] - b[1]]), F = add([(X1[0] + X2[0]) / 2, (X1[1] + X2[1]) / 2], mul(n, r)); return loop(X1, a, X2, b, F, unit([a[0] + b[0], a[1] + b[1]]), .6); };
+  const L = p => `L${T(p)} `;
+  const DL = [-1, 1], DR = [1, 1], UL = [-1, -1], UR = [1, -1];
+  // the middle line, start at the crossing under the top dot and go down-left
+  let d = `M${T([0, -4])} ${L([-1, -3])}${tear([-1, -3], DL, DR, .62)}${L([0, -2])}${lens([0, -2], DR, [0, 0], DL, .72)}`
+    + `${L([-1, 1])}${tear([-1, 1], DL, DR, .62)}${L([0, 2])}${L([1, 3])}${tear([1, 3], DR, DL, .7)}${L([0, 4])}`
+    + `${tear([0, 4], DL, UL, .7)}${L([-1, 3])}${tear([-1, 3], UL, UR, .7)}${L([0, 2])}${L([1, 1])}${tear([1, 1], UR, UL, .62)}`
+    + `${L([0, 0])}${lens([0, 0], UL, [0, -2], UR, .72)}${L([1, -3])}${tear([1, -3], UR, UL, .62)}${L([0, -4])}${tear([0, -4], UR, DR, .7)}`;
+  // the sides: a big petal pointing up and out, a round loop below it, and an oval beside the middle
+  const petal = (X, n, len, w) => {
+    const v = [-n[1], n[0]], F = add(X, mul(n, len)), e1 = add(X, mul(add(n, v), -.35)), e2 = add(X, mul(add(n, mul(v, -1)), -.35));
+    return `M${T(e1)} L${T(X)} C${T(add(X, mul(add(n, v), .6 * len / 1.4)))} ${T(add(F, mul(v, w)))} ${T(F)} C${T(add(F, mul(v, -w)))} ${T(add(X, mul(add(n, mul(v, -1)), .6 * len / 1.4)))} ${T(X)} L${T(e2)} `;
+  };
+  const oval = ([x, y], rx, ry) => `M${T([x, y - ry])} C${T([x + rx * 1.33, y - ry])} ${T([x + rx * 1.33, y + ry])} ${T([x, y + ry])} C${T([x - rx * 1.33, y + ry])} ${T([x - rx * 1.33, y - ry])} ${T([x, y - ry])} `;
+  for (const sx of [-1, 1]) {
+    d += petal([3 * sx, 0], unit([sx, -1]), 2.2, 1.05) + petal([3 * sx, 0], unit([sx, 1]), 1.75, .8) + oval([2 * sx, -1], .55, .8);
+  }
+  const dots = [[0, -5], [-2, -3], [0, -3], [2, -3], [-4, -1], [-2, -1], [0, -1], [2, -1], [4, -1], [-4, 1], [-2, 1], [0, 1], [2, 1], [4, 1], [-2, 3], [0, 3], [2, 3], [0, 5]]
+    .map(p => { const [x, y] = T(p).split(' '); return `<circle cx="${x}" cy="${y}" r="2.4"/>`; }).join('');
+  const vw = 6 * S, vh = 7 * S;
+  return `<svg class="${cls}" viewBox="${-vw} ${-vh} ${2 * vw} ${2 * vh}" aria-hidden="true"><g class="draw" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g><g fill="${ink}">${dots}</g></svg>`;
 }
 // Circle kolam: lotus mandala. A small lotus at the centre, then 10 big petals (days 1-10) and 20 small petals (days 11-30).
 // A petal opens fully when everyone in the circle has chanted that day; until then its outline is drawn in part.
@@ -257,6 +292,7 @@ function viewHome(){
   <div class="top"><p class="dawn">${greeting()}</p><h1 class="brand">Thiruppavai Circles<small>Thirty Margazhi mornings with Andal, together with friends.</small></h1>
 </div>
   ${yours}${today}${actions}${how}
+  <a class="notelink" href="#notes"><b>What does Andal mean to you?</b><span>Read notes from others and leave yours →</span></a>
   <a class="wa" style="display:block;text-align:center;margin:14px 20px 0" target="_blank" rel="noopener" href="${appShare()}">Share the app with friends ↗</a>
   ${gridKolam(new Set(P.map((_, i) => i + 1)), 'kolam-full')}
   <p class="foot">Thiruppavai, the thirty songs of Andal (Kodhai) of Srivilliputhur, sung in the Tamil month of Margazhi.</p>`;
@@ -294,6 +330,61 @@ function setSoloBtn(b, isDone, n){
   b.className = 'btn ' + (isDone ? 'green' : 'pink');
   b.innerHTML = isDone ? 'Chanted ✓ <span style="font-weight:600;opacity:.85">· tap to undo</span>' : `I chanted ${n === todayN() ? 'today' : 'pasuram ' + n}`;
 }
+// ---------- notes wall: what does Andal mean to you? ----------
+const MAKER_NOTE = {name: 'Srinidy, who made Thiruppavai Circles', text: "What drew me to her, right off the bat, was that she was the only one. Everything about religion felt so male-driven and patriarchal, and among the twelve Alvars, there was just one woman. As a young teenager, that piqued my interest.\n\nOn the surface, hers is the story of a young girl who wants to marry the Almighty. The deeper meaning, for me, is about devotion. What would a person do to deepen it? What kind of discipline does it take to be that single-minded about a goal?\n\nAndal's goal was to marry Him. But I think it holds for any girl with a goal: if she is that single-minded, she will reach it.\n\nSo I've internalized these 30 days as a kind of manifestation. If I hold one single goal in my mind for all 30 days, I will reach it.\n\nIt's a very personal way of looking at who Andal is and what she means to me, but that's how all of this started."};
+const NOTE_TINTS = ['pink', 'green', 'butter', 'pink', 'butter', 'green'];
+const NOTE_INK = {pink: '#c4527a', green: '#5e9e55', butter: '#b8862f'};
+// each note gets its own little sikku kolam in the corner (sizes vary; sides must share no common factor for one unbroken line)
+const noteKolam = (tint, i) => sikkuSVG([4, 3, 2][i % 3], [3, 2, 3][i % 3], null, 'nsk', NOTE_INK[tint]);
+const noteHTML = (n, i) => `<figure class="note ${NOTE_TINTS[i % NOTE_TINTS.length]}" style="--tilt:${[-1, .8, -.5, 1.1, -.8, .4][i % 6]}deg">${noteKolam(NOTE_TINTS[i % NOTE_TINTS.length], i)}
+  <blockquote>${esc(n.text).replace(/\n\n+/g, '</p><p>').replace(/^/, '<p>').replace(/$/, '</p>')}</blockquote>
+  <figcaption>${n.name ? '~ ' + esc(n.name) : '~ a friend of Andal'}</figcaption></figure>`;
+function viewNotes(){
+  stopCircle();
+  app.className = 'page notes';
+  app.innerHTML = `${pulliKolam('nk nk-top', '#c4527a')}
+  <a class="back" href="#">‹ Home</a>
+  <div class="top" style="padding-top:4px;text-align:center"><p class="dawn">Notes for Andal</p><h1 class="brand" style="text-align:center">What does Andal<br>mean to you?<small>What drew you to her, and to the Thiruppavai? Leave a note on the wall.</small></h1></div>
+  <a class="jump" href="#noteForm" onclick="event.preventDefault();document.getElementById('noteForm').scrollIntoView({behavior:'smooth'});document.getElementById('noteText').focus({preventScroll:true})">Leave your note ↓</a>
+  <div class="wall">
+    <figure class="note maker" style="--tilt:-0.6deg"><span class="pin" aria-hidden="true"></span>
+      <p class="from">From the maker</p>
+      <blockquote>${MAKER_NOTE.text.split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join('')}</blockquote>
+      <figcaption>~ ${esc(MAKER_NOTE.name)}</figcaption>${sikkuSVG(3, 2, null, 'nsk', '#c4527a')}</figure>
+    <div class="notes-grid" id="notesGrid"><p class="hint" style="text-align:center">Gathering notes…</p></div>
+  </div>
+  <form class="notecard" id="noteForm">
+    <h4>Add your note</h4>
+    <p class="hint" style="margin:0 0 10px">Who is Andal to you? What drew you to her, or to the Thiruppavai?</p>
+    <textarea class="t" id="noteText" rows="5" maxlength="600" required placeholder="She was the first poet I ever loved…"></textarea>
+    <input class="t" id="noteName" maxlength="40" placeholder="Your name (optional)" style="margin-top:10px">
+    <button class="btn pink" style="margin-top:12px">Pin my note</button>
+    <p class="hint" style="margin:10px 0 0;text-align:center">Notes appear on the wall once they've been read, usually within a day.</p>
+  </form>
+  ${pulliKolam('nk nk-bot', '#5e9e55')}`;
+  loadNotes();
+}
+async function loadNotes(){
+  const grid = $('notesGrid'); if (!grid) return;
+  try {
+    const s = await db.collection('notes').where('approved', '==', true).get();
+    const list = s.docs.map(d => d.data()).sort((a, b) => b.at - a.at);
+    if (!grid.isConnected) return;
+    grid.innerHTML = list.length ? list.map(noteHTML).join('') : '<p class="hint" style="text-align:center;grid-column:1/-1">Be the first to leave a note.</p>';
+  } catch(e) { grid.innerHTML = '<p class="hint" style="text-align:center;grid-column:1/-1">Notes could not load right now.</p>'; }
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'noteForm') return;
+  e.preventDefault();
+  const text = $('noteText').value.trim(), name = $('noteName').value.trim();
+  if (!text) return;
+  const b = e.target.querySelector('button'); b.disabled = true;
+  try {
+    await db.collection('notes').doc(rid(16)).set({text: text.slice(0, 600), name: name.slice(0, 40), at: Date.now(), approved: false});
+    e.target.innerHTML = '<h4>Thank you 🌸</h4><p class="hint" style="margin:0">Kili is carrying your note to the wall. It will appear once it has been read.</p>';
+  } catch(err) { b.disabled = false; toast("Couldn't pin your note. Check your connection and try again."); }
+});
+
 function viewSolo(n){
   stopCircle();
   app.className = 'page';
@@ -560,6 +651,7 @@ function route(){
   let m;
   if (!h) return viewHome();
   if (h === 'start') return viewStart();
+  if (h === 'notes') return viewNotes();
   if ((m = /^day-(\d+)$/.exec(h))) return viewSolo(clampDay(+m[1]));
   if ((m = /^c-([a-z0-9]{6,16})(?:-(\d+))?$/.exec(h))) return openCircle(m[1], m[2] ? clampDay(+m[2]) : clampDay(todayN()));
   viewHome();
